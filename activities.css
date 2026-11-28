@@ -1,0 +1,120 @@
+
+/* ACTIVIDADES DE PROCESO */
+
+#new-activity {
+    white-space: nowrap;
+}
+
+/* FORMULARIO */
+
+#activity-modal {
+    max-width: 560px;
+}
+
+#activity-trimester-label {
+    background: #F1F4F7;
+    color: #762F3D;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#activity-form-message {
+    color: #B42318;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+#activity-form-message:empty {
+    display: none;
+}
+
+/* DESCRIPCIÓN DE ACTIVIDAD */
+
+.activity-description {
+    color: #64748B;
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 6px 0 0;
+    max-width: 300px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* BOTONES DE ACTIVIDADES */
+
+.activity-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.activity-actions button {
+    font-size: 12px;
+    padding: 8px 12px;
+}
+
+/* RESUMEN DE PUNTAJES */
+
+.activity-summary {
+    background: #F1F4F7;
+    border: 1px solid #DFE5EB;
+    border-left: 4px solid #762F3D;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 25px;
+}
+
+.activity-summary:empty {
+    display: none;
+}
+
+.activity-summary h3 {
+    color: #0B2240;
+    font-size: 17px;
+    margin: 0 0 12px;
+}
+
+.activity-summary p {
+    color: #762F3D;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 8px 0;
+}
+
+/* TABLA */
+
+#activities-panel .student-table td {
+    vertical-align: middle;
+}
+
+#activities-panel .student-table th {
+    white-space: nowrap;
+}
+
+/* ADAPTACIÓN A CELULARES */
+
+@media (max-width: 700px) {
+
+    #new-activity {
+        width: 100%;
+    }
+
+    #activity-modal .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .activity-summary {
+        padding: 15px;
+    }
+
+    .activity-summary h3 {
+        font-size: 15px;
+    }
+
+    .activity-summary p {
+        font-size: 13px;
+    }
+
+}
