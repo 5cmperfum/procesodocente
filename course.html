@@ -4,8 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>ProcesoDocente | Mi curso</title>
+    <title>ProcesoDocente | Curso</title>
 
     <link rel="stylesheet" href="dashboard.css">
     <link rel="stylesheet" href="courses.css">
@@ -21,80 +20,104 @@
     <main id="course-app" class="course-container" hidden>
 
         <header class="course-topbar">
-
             <a href="dashboard.html" class="back-link">
                 ← Volver a mis cursos
             </a>
 
             <strong>ProcesoDocente</strong>
-
         </header>
 
-        <section class="course-banner" id="course-banner">
-
+        <section id="course-banner" class="course-banner">
             <h1 id="course-title"></h1>
             <p id="course-subject"></p>
             <small id="course-period"></small>
-
         </section>
+
+        <!-- TRIMESTRES -->
+
+        <nav class="trimester-tabs">
+
+            <button class="trimester-button active"
+                data-trimester="1" aria-pressed="true">
+                1° trimestre
+            </button>
+
+            <button class="trimester-button"
+                data-trimester="2" aria-pressed="false">
+                2° trimestre
+            </button>
+
+            <button class="trimester-button"
+                data-trimester="3" aria-pressed="false">
+                3° trimestre
+            </button>
+
+        </nav>
+
+        <!-- PESTAÑAS DEL CURSO -->
 
         <nav class="course-tabs">
 
-            <button class="tab-button active" data-tab="students">
+            <button class="tab-button active"
+                data-tab="students">
                 Estudiantes
             </button>
 
-            <button class="tab-button" data-tab="activities">
+            <button class="tab-button"
+                data-tab="activities">
                 Actividades
             </button>
 
-            <button class="tab-button" data-tab="grades">
+            <button class="tab-button"
+                data-tab="grades">
                 Calificaciones
             </button>
 
         </nav>
 
-        <section id="students-panel" class="content-panel">
+        <!-- ESTUDIANTES -->
+
+        <section id="students-panel" class="course-panel">
 
             <div class="panel-header">
 
                 <div>
                     <h2>Lista de estudiantes</h2>
-                    <p id="student-total">Total: 0 estudiantes</p>
+                    <p id="student-total">0 estudiantes</p>
+                    <small>Lista compartida durante todo el año.</small>
                 </div>
 
                 <div class="panel-actions">
 
-                    <button id="add-student" class="primary-button">
-                        + Agregar estudiante
+                    <button id="import-students"
+                        class="secondary-button">
+                        Importar lista
                     </button>
 
-                    <button id="import-students" class="secondary-button">
-                        Importar lista
+                    <button id="add-student"
+                        class="primary-button">
+                        + Agregar estudiante
                     </button>
 
                 </div>
 
             </div>
 
-            <input
-                type="search"
+            <input type="search"
                 id="student-search"
-                class="search-input"
-                placeholder="Buscar estudiante..."
-                aria-label="Buscar estudiante"
-            >
+                class="student-search"
+                placeholder="Buscar estudiante...">
 
             <p id="student-message" role="status"></p>
 
-            <div class="table-wrapper">
+            <div class="table-container">
 
-                <table class="students-table">
+                <table class="student-table">
 
                     <thead>
                         <tr>
                             <th>N°</th>
-                            <th>Nombre del estudiante</th>
+                            <th>Nombre completo</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
@@ -106,60 +129,87 @@
             </div>
 
             <div id="empty-students" class="empty-state" hidden>
-
-                <h3>Aún no tienes estudiantes</h3>
-
-                <p>
-                    Agrega estudiantes individualmente
-                    o importa una lista desde Excel.
-                </p>
-
+                <h3>No hay estudiantes registrados</h3>
+                <p>Agrega estudiantes o importa una lista.</p>
             </div>
 
         </section>
 
-        <section id="activities-panel" class="content-panel" hidden>
+        <!-- ACTIVIDADES -->
 
-            <h2>Actividades de proceso</h2>
+        <section id="activities-panel"
+            class="course-panel" hidden>
 
-            <p>Esta sección estará disponible próximamente.</p>
+            <div class="panel-header">
+                <div>
+                    <h2 id="activities-title"></h2>
+                    <p id="activity-total"></p>
+                </div>
+            </div>
+
+            <p id="activity-message" role="status"></p>
+
+            <div class="table-container">
+                <table class="student-table">
+                    <thead>
+                        <tr>
+                            <th>Actividad</th>
+                            <th>Fecha</th>
+                            <th>Puntaje mínimo</th>
+                            <th>Puntaje máximo</th>
+                            <th>Exigencia</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activity-list"></tbody>
+                </table>
+            </div>
+
+            <div id="empty-activities"
+                class="empty-state" hidden>
+                <h3>No hay actividades registradas</h3>
+                <p>Este trimestre aún no tiene actividades.</p>
+            </div>
 
         </section>
 
-        <section id="grades-panel" class="content-panel" hidden>
+        <!-- CALIFICACIONES -->
 
-            <h2>Calificaciones</h2>
+        <section id="grades-panel"
+            class="course-panel" hidden>
 
-            <p>Esta sección estará disponible próximamente.</p>
+            <div class="panel-header">
+                <div>
+                    <h2 id="grades-title"></h2>
+                    <p>Registro de puntajes por trimestre.</p>
+                </div>
+            </div>
+
+            <p id="grades-message" role="status"></p>
+
+            <div class="table-container">
+                <table class="student-table">
+                    <thead id="grades-head"></thead>
+                    <tbody id="grades-list"></tbody>
+                </table>
+            </div>
 
         </section>
-
-        <footer class="main-footer">
-            ProcesoDocente · Gestión de evaluaciones escolares
-        </footer>
 
     </main>
 
-    <!-- AGREGAR O EDITAR ESTUDIANTE -->
+    <!-- FORMULARIO DE ESTUDIANTE -->
 
     <dialog id="student-modal" class="modal">
 
         <div class="modal-header">
-
             <h2 id="student-modal-title">
                 Agregar estudiante
             </h2>
 
-            <button type="button" id="close-student-modal"
-                class="close-button" aria-label="Cerrar">
-                ×
-            </button>
-
+            <button type="button"
+                id="close-student-modal"
+                class="close-button">×</button>
         </div>
-
-        <p class="modal-subtitle">
-            Completa los datos del estudiante.
-        </p>
 
         <form id="student-form">
 
@@ -167,29 +217,35 @@
                 Número de lista
             </label>
 
-            <input type="number" id="student-number"
-                min="1" max="10000" required>
+            <input type="number"
+                id="student-number"
+                min="1"
+                required>
 
             <label for="student-name">
                 Nombre completo
             </label>
 
-            <input type="text" id="student-name"
-                placeholder="Apellidos, nombres"
-                maxlength="200" required>
+            <input type="text"
+                id="student-name"
+                maxlength="150"
+                required>
 
-            <p id="student-form-message" role="status"></p>
+            <p id="student-form-message"
+                role="status"></p>
 
             <div class="modal-actions">
 
-                <button type="button" id="cancel-student"
+                <button type="button"
+                    id="cancel-student"
                     class="secondary-button">
                     Cancelar
                 </button>
 
-                <button type="submit" id="save-student"
+                <button type="submit"
+                    id="save-student"
                     class="primary-button">
-                    Guardar estudiante
+                    Guardar
                 </button>
 
             </div>
@@ -200,51 +256,42 @@
 
     <!-- IMPORTAR ESTUDIANTES -->
 
-    <dialog id="import-modal" class="modal import-modal">
+    <dialog id="import-modal" class="modal">
 
         <div class="modal-header">
-
             <h2>Importar estudiantes</h2>
 
-            <button type="button" id="close-import-modal"
-                class="close-button" aria-label="Cerrar">
-                ×
-            </button>
-
+            <button type="button"
+                id="close-import-modal"
+                class="close-button">×</button>
         </div>
-
-        <p class="modal-subtitle">
-            Copia una columna de nombres desde Excel
-            y pégala en el siguiente espacio.
-        </p>
 
         <form id="import-form">
 
-            <label for="import-text">
-                Lista de estudiantes
-            </label>
-
-            <textarea
-                id="import-text"
-                rows="10"
-                placeholder="Álvarez, Sofía&#10;Contreras, Martín&#10;González, Valentina"
-                required
-            ></textarea>
-
-            <p id="import-count">
-                0 estudiantes detectados
+            <p>
+                Copia una columna de nombres desde Excel
+                y pégala aquí, sin incluir el encabezado.
             </p>
+
+            <textarea id="import-text"
+                rows="10"
+                placeholder="Estudiante A&#10;Estudiante B&#10;Estudiante C"
+                required></textarea>
+
+            <p id="import-count">0 estudiantes</p>
 
             <p id="import-message" role="status"></p>
 
             <div class="modal-actions">
 
-                <button type="button" id="cancel-import"
+                <button type="button"
+                    id="cancel-import"
                     class="secondary-button">
                     Cancelar
                 </button>
 
-                <button type="submit" id="save-import"
+                <button type="submit"
+                    id="save-import"
                     class="primary-button">
                     Importar estudiantes
                 </button>
