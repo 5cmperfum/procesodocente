@@ -1,287 +1,366 @@
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ProcesoDocente | Panel principal</title>
+const courseModal = document.getElementById("course-modal");
+const courseForm = document.getElementById("course-form");
+const courseList = document.getElementById("course-list");
+const formMessage = document.getElementById("form-message");
+const coursesMessage = document.getElementById("courses-message");
+const saveCourse = document.getElementById("save-course");
 
-    <link rel="stylesheet" href="dashboard.css">
-    <link rel="stylesheet" href="courses.css">
-</head>
+const allowedColors = [
+    "#0B2240",
+    "#762F3D",
+    "#9AAEBE",
+    "#356859",
+    "#62548C"
+];
 
-<body>
+let selectedColor = "#0B2240";
+let editingCourseId = null;
+let savingCourse = false;
 
-    <div class="app" id="app" hidden>
+// SELECCIONAR COLOR
 
-        <aside class="sidebar">
+function selectColor(color) {
 
-            <div class="brand">
-                <div class="logo">PD</div>
-                <h2>ProcesoDocente</h2>
-                <p>Gestión de evaluaciones</p>
-            </div>
+    selectedColor = allowedColors.includes(color)
+        ? color
+        : "#0B2240";
 
-            <div class="menu-label">MENÚ PRINCIPAL</div>
+    document.querySelectorAll(".color-option")
+        .forEach(button => {
 
-            <nav class="navigation">
+            const selected =
+                button.dataset.color === selectedColor;
 
-                <button class="nav-button active" data-page="Inicio">
-                    <span>⌂</span> Inicio
-                </button>
+            button.classList.toggle("selected", selected);
 
-                <button class="nav-button" data-page="Mis cursos">
-                    <span>▤</span> Mis cursos
-                </button>
+            button.setAttribute(
+                "aria-pressed",
+                String(selected)
+            );
 
-                <button class="nav-button" data-page="Actividades">
-                    <span>☷</span> Actividades
-                </button>
+        });
 
-                <button class="nav-button" data-page="Calificaciones">
-                    <span>✓</span> Calificaciones
-                </button>
+}
 
-                <button class="nav-button" data-page="Exportar datos">
-                    <span>↓</span> Exportar datos
-                </button>
+document.querySelectorAll(".color-option")
+    .forEach(button => {
 
-                <button class="nav-button" data-page="Configuración">
-                    <span>⚙</span> Configuración
-                </button>
+        button.addEventListener("click", () => {
+            selectColor(button.dataset.color);
+        });
 
-            </nav>
+    });
 
-            <div class="sidebar-footer">
-                <button id="logout-button" class="nav-button">
-                    <span>↪</span> Cerrar sesión
-                </button>
-            </div>
+// ABRIR FORMULARIO
 
-        </aside>
+function openCourseModal(course = null) {
 
-        <main class="main-content">
+    courseForm.reset();
+    formMessage.textContent = "";
 
-            <header class="topbar">
+    editingCourseId = course ? course.id : null;
 
-                <h3 id="page-title">Panel principal</h3>
+    document.getElementById("modal-title").textContent =
+        course ? "Editar curso" : "Crear nuevo curso";
 
-                <div class="profile">
-                    <div class="avatar" id="avatar">P</div>
-                    <div>
-                        <strong>Docente</strong>
-                        <small id="user-email"></small>
-                    </div>
-                </div>
+    saveCourse.textContent =
+        course ? "Guardar cambios" : "Crear curso";
 
-            </header>
+    document.getElementById("course-name").value =
+        course ? course.name : "";
 
-            <section id="home-section">
+    document.getElementById("course-subject").value =
+        course ? course.subject : "";
 
-                <div class="welcome">
-                    <h1>¡Bienvenido a ProcesoDocente!</h1>
-                    <p>
-                        Gestiona tus cursos y evaluaciones de
-                        proceso desde un solo lugar.
-                    </p>
-                </div>
+    document.getElementById("course-year").value =
+        course ? course.year : new Date().getFullYear();
 
-                <div class="stats">
+    document.getElementById("course-semester").value =
+        course ? course.semester : 1;
 
-                    <article class="stat-card">
-                        <span class="stat-icon">▤</span>
-                        <p>Cursos registrados</p>
-                        <h2 id="courses-count">0</h2>
-                    </article>
+    selectColor(course ? course.color : "#0B2240");
 
-                    <article class="stat-card">
-                        <span class="stat-icon">♙</span>
-                        <p>Estudiantes</p>
-                        <h2 id="students-count">0</h2>
-                    </article>
+    courseModal.showModal();
 
-                    <article class="stat-card">
-                        <span class="stat-icon">☷</span>
-                        <p>Actividades de proceso</p>
-                        <h2 id="activities-count">0</h2>
-                    </article>
+}
 
-                </div>
+function closeCourseModal() {
 
-            </section>
+    if (!savingCourse) {
+        courseModal.close();
+    }
 
-            <section class="section" id="courses-section">
+}
 
-                <div class="section-header">
-                    <h2>Mis cursos</h2>
+document.getElementById("new-course")
+    .addEventListener("click", () => openCourseModal());
 
-                    <button class="primary-button" id="new-course">
-                        + Nuevo curso
-                    </button>
-                </div>
+document.getElementById("close-modal")
+    .addEventListener("click", closeCourseModal);
 
-                <p id="courses-message" role="status"></p>
+document.getElementById("cancel-modal")
+    .addEventListener("click", closeCourseModal);
 
-                <div class="course-grid" id="course-list"></div>
+courseModal.addEventListener("cancel", event => {
 
-                <div class="empty-state" id="empty-courses" hidden>
-                    <div class="empty-icon">▤</div>
-                    <h3>Aún no tienes cursos</h3>
-                    <p>
-                        Crea tu primer curso para comenzar
-                        a registrar estudiantes y actividades.
-                    </p>
-                </div>
+    if (savingCourse) {
+        event.preventDefault();
+    }
 
-            </section>
+});
 
-            <section class="section" id="recent-section">
+// GUARDAR CURSO
 
-                <div class="section-header">
-                    <h2>Actividades recientes</h2>
-                </div>
+courseForm.addEventListener("submit", async event => {
 
-                <div class="empty-state">
-                    <div class="empty-icon">☷</div>
-                    <h3>No hay actividades recientes</h3>
-                    <p>
-                        Tus actividades aparecerán aquí
-                        cuando comiences a registrarlas.
-                    </p>
-                </div>
+    event.preventDefault();
 
-            </section>
+    if (savingCourse) return;
 
-            <section id="other-section" hidden>
+    const courseData = {
 
-                <div class="empty-state">
-                    <h2 id="section-title"></h2>
-                    <p>
-                        Esta sección estará disponible próximamente.
-                    </p>
-                </div>
+        name: document.getElementById("course-name")
+            .value.trim(),
 
-            </section>
+        subject: document.getElementById("course-subject")
+            .value.trim(),
 
-            <footer class="main-footer">
-                ProcesoDocente · Gestión de evaluaciones escolares
-            </footer>
+        year: Number(
+            document.getElementById("course-year").value
+        ),
 
-        </main>
+        semester: Number(
+            document.getElementById("course-semester").value
+        ),
 
-    </div>
+        color: selectedColor
 
-    <div id="loading" class="loading">
-        Comprobando sesión...
-    </div>
+    };
 
-    <!-- FORMULARIO DE CURSOS -->
+    if (!courseData.name || !courseData.subject) {
 
-    <dialog id="course-modal" class="modal">
+        formMessage.textContent =
+            "Completa todos los campos obligatorios.";
 
-        <div class="modal-header">
-            <h2 id="modal-title">Crear nuevo curso</h2>
-            <button type="button" id="close-modal"
-                class="close-button" aria-label="Cerrar">
-                ×
-            </button>
-        </div>
+        return;
 
-        <p class="modal-subtitle">
-            Completa la información de tu curso.
-        </p>
+    }
 
-        <form id="course-form">
+    savingCourse = true;
+    saveCourse.disabled = true;
+    saveCourse.textContent = "Guardando...";
+    formMessage.textContent = "";
 
-            <label for="course-name">Nombre del curso</label>
+    try {
 
-            <input
-                type="text"
-                id="course-name"
-                placeholder="Ej.: 3° Medio A"
-                maxlength="80"
-                required
-            >
+        let result;
 
-            <label for="course-subject">Asignatura</label>
+        if (editingCourseId) {
 
-            <input
-                type="text"
-                id="course-subject"
-                placeholder="Ej.: Matemática"
-                maxlength="100"
-                required
-            >
+            result = await supabaseClient
+                .from("courses")
+                .update(courseData)
+                .eq("id", editingCourseId)
+                .select("id")
+                .single();
 
-            <div class="form-row">
+        } else {
 
-                <div>
-                    <label for="course-year">Año escolar</label>
-                    <input type="number" id="course-year"
-                        min="2000" max="2100" required>
-                </div>
+            result = await supabaseClient
+                .from("courses")
+                .insert(courseData)
+                .select("id")
+                .single();
 
-                <div>
-                    <label for="course-trimester">Trimestre</label>
-                    <select id="course-trimester">
-                        <option value="1">1° trimestre</option>
-                        <option value="2">2° trimestre</option>
-                        <option value="3">3° trimestre</option>
-                    </select>
-                </div>
+        }
 
-            </div>
+        if (result.error) {
+            throw result.error;
+        }
 
-            <label>Color del curso</label>
+        courseModal.close();
 
-            <div class="color-options">
+        await loadCourses();
 
-                <button type="button" class="color-option selected"
-                    data-color="#0B2240" aria-label="Azul marino"
-                    style="background:#0B2240"></button>
+    } catch (error) {
 
-                <button type="button" class="color-option"
-                    data-color="#762F3D" aria-label="Burdeos"
-                    style="background:#762F3D"></button>
+        console.error(error);
 
-                <button type="button" class="color-option"
-                    data-color="#9AAEBE" aria-label="Gris azulado"
-                    style="background:#9AAEBE"></button>
+        formMessage.textContent =
+            "No se pudo guardar el curso. Intenta nuevamente.";
 
-                <button type="button" class="color-option"
-                    data-color="#356859" aria-label="Verde"
-                    style="background:#356859"></button>
+    } finally {
 
-                <button type="button" class="color-option"
-                    data-color="#62548C" aria-label="Morado"
-                    style="background:#62548C"></button>
+        savingCourse = false;
+        saveCourse.disabled = false;
 
-            </div>
+        saveCourse.textContent = editingCourseId
+            ? "Guardar cambios"
+            : "Crear curso";
 
-            <p id="form-message" role="status"></p>
+    }
 
-            <div class="modal-actions">
+});
 
-                <button type="button" id="cancel-modal"
-                    class="secondary-button">
-                    Cancelar
-                </button>
+// CREAR ELEMENTOS DE LAS TARJETAS
 
-                <button type="submit" id="save-course"
-                    class="primary-button">
-                    Crear curso
-                </button>
+function createElement(tag, className, text) {
 
-            </div>
+    const element = document.createElement(tag);
 
-        </form>
+    if (className) {
+        element.className = className;
+    }
 
-    </dialog>
+    if (text !== undefined) {
+        element.textContent = text;
+    }
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="supabase.js"></script>
-    <script src="courses.js"></script>
-    <script src="dashboard.js"></script>
+    return element;
 
-</body>
-</html>
+}
+
+function createCourseCard(course) {
+
+    const card = createElement("article", "course-card");
+
+    const header = createElement(
+        "div", "course-card-header"
+    );
+
+    const color = allowedColors.includes(course.color)
+        ? course.color
+        : "#0B2240";
+
+    header.style.background = color;
+
+    if (color === "#9AAEBE") {
+        header.style.color = "#0B2240";
+    }
+
+    header.append(
+        createElement("h3", "", course.name),
+        createElement("p", "", course.subject)
+    );
+
+    const body = createElement("div", "course-card-body");
+
+    const period = createElement(
+        "p",
+        "course-period",
+        course.year + " · " + course.semester + "° semestre"
+    );
+
+    const information = createElement(
+        "div", "course-information"
+    );
+
+    const students = course.students?.[0]?.count ?? 0;
+    const activities = course.activities?.[0]?.count ?? 0;
+
+    information.append(
+        createElement("span", "", students + " estudiantes"),
+        createElement("span", "", activities + " actividades")
+    );
+
+    const actions = createElement("div", "course-actions");
+
+    const openButton = createElement(
+        "button", "primary-button", "Ver curso"
+    );
+
+    openButton.addEventListener("click", () => {
+
+        alert(
+            "Próximamente podrás gestionar los estudiantes de " +
+            course.name
+        );
+
+    });
+
+    const editButton = createElement(
+        "button", "secondary-button", "Editar"
+    );
+
+    editButton.addEventListener("click", () => {
+        openCourseModal(course);
+    });
+
+    actions.append(openButton, editButton);
+
+    body.append(period, information, actions);
+    card.append(header, body);
+
+    return card;
+
+}
+
+// CARGAR CURSOS DESDE SUPABASE
+
+async function loadCourses() {
+
+    coursesMessage.textContent = "Cargando cursos...";
+
+    document.getElementById("empty-courses").hidden = true;
+
+    try {
+
+        const [coursesResult, studentsResult, activitiesResult] =
+            await Promise.all([
+
+                supabaseClient
+                    .from("courses")
+                    .select("*, students(count), activities(count)")
+                    .order("created_at", { ascending: false }),
+
+                supabaseClient
+                    .from("students")
+                    .select("id", { count: "exact", head: true }),
+
+                supabaseClient
+                    .from("activities")
+                    .select("id", { count: "exact", head: true })
+
+            ]);
+
+        if (coursesResult.error) throw coursesResult.error;
+        if (studentsResult.error) throw studentsResult.error;
+        if (activitiesResult.error) throw activitiesResult.error;
+
+        const courses = coursesResult.data || [];
+
+        courseList.replaceChildren();
+
+        courses.forEach(course => {
+
+            courseList.appendChild(
+                createCourseCard(course)
+            );
+
+        });
+
+        document.getElementById("empty-courses").hidden =
+            courses.length !== 0;
+
+        document.getElementById("courses-count").textContent =
+            courses.length;
+
+        document.getElementById("students-count").textContent =
+            studentsResult.count ?? 0;
+
+        document.getElementById("activities-count").textContent =
+            activitiesResult.count ?? 0;
+
+        coursesMessage.textContent = "";
+
+    } catch (error) {
+
+        console.error(error);
+
+        coursesMessage.textContent =
+            "No se pudieron cargar los cursos. Recarga la página.";
+
+    }
+
+}
