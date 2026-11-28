@@ -281,9 +281,8 @@ function createCourseCard(course) {
 
     openButton.addEventListener("click", () => {
 
-        alert(
-            "Próximamente podrás gestionar los estudiantes de " +
-            course.name
+        window.location.href =
+        "course.html?id=" + encodeURIComponent(course.id);
         );
 
     });
