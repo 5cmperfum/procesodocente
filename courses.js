@@ -56,7 +56,7 @@ document.querySelectorAll(".color-option")
 
 function openCourseModal(course = null) {
 
-    if (savingCourse) return;
+    if (savingCourse || courseModal.open) return;
 
     courseForm.reset();
     formMessage.textContent = "";
@@ -77,9 +77,6 @@ function openCourseModal(course = null) {
 
     document.getElementById("course-year").value =
         course ? course.year : new Date().getFullYear();
-
-    document.getElementById("course-trimester").value =
-        course ? course.trimester : 1;
 
     selectColor(course ? course.color : "#0B2240");
 
@@ -112,7 +109,7 @@ courseModal.addEventListener("cancel", event => {
 
 });
 
-// GUARDAR CURSO
+// GUARDAR CURSO ANUAL
 
 courseForm.addEventListener("submit", async event => {
 
@@ -132,10 +129,6 @@ courseForm.addEventListener("submit", async event => {
             document.getElementById("course-year").value
         ),
 
-        trimester: Number(
-            document.getElementById("course-trimester").value
-        ),
-
         color: selectedColor
 
     };
@@ -149,10 +142,14 @@ courseForm.addEventListener("submit", async event => {
 
     }
 
-    if (![1, 2, 3].includes(courseData.trimester)) {
+    if (
+        !Number.isInteger(courseData.year) ||
+        courseData.year < 2000 ||
+        courseData.year > 2100
+    ) {
 
         formMessage.textContent =
-            "Selecciona un trimestre válido.";
+            "Ingresa un año escolar válido.";
 
         return;
 
@@ -214,7 +211,7 @@ courseForm.addEventListener("submit", async event => {
 
 });
 
-// CREAR ELEMENTOS DE LAS TARJETAS
+// CREAR ELEMENTOS
 
 function createElement(tag, className, text) {
 
@@ -262,7 +259,7 @@ function createCourseCard(course) {
     const period = createElement(
         "p",
         "course-period",
-        course.year + " · " + course.trimester + "° trimestre"
+        "Año escolar " + course.year
     );
 
     const information = createElement(
@@ -279,8 +276,6 @@ function createCourseCard(course) {
 
     const actions = createElement("div", "course-actions");
 
-    // BOTÓN VER CURSO
-
     const openButton = createElement(
         "button", "primary-button", "Ver curso"
     );
@@ -291,8 +286,6 @@ function createCourseCard(course) {
             "course.html?id=" + encodeURIComponent(course.id);
 
     });
-
-    // BOTÓN EDITAR CURSO
 
     const editButton = createElement(
         "button", "secondary-button", "Editar"
