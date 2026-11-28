@@ -3,13 +3,16 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
     <title>ProcesoDocente | Curso</title>
 
     <link rel="stylesheet" href="dashboard.css">
     <link rel="stylesheet" href="courses.css">
     <link rel="stylesheet" href="course.css">
     <link rel="stylesheet" href="activities.css">
+    <link rel="stylesheet" href="grades.css">
 </head>
 
 <body>
@@ -20,8 +23,6 @@
 
     <main id="course-app" class="course-container" hidden>
 
-        <!-- BARRA SUPERIOR -->
-
         <header class="course-topbar">
 
             <a href="dashboard.html" class="back-link">
@@ -31,8 +32,6 @@
             <strong>ProcesoDocente</strong>
 
         </header>
-
-        <!-- ENCABEZADO DEL CURSO -->
 
         <section id="course-banner" class="course-banner">
 
@@ -68,7 +67,7 @@
 
         </nav>
 
-        <!-- PESTAÑAS DEL CURSO -->
+        <!-- PESTAÑAS -->
 
         <nav class="course-tabs">
 
@@ -89,7 +88,7 @@
 
         </nav>
 
-        <!-- PANEL DE ESTUDIANTES -->
+        <!-- ESTUDIANTES -->
 
         <section id="students-panel" class="course-panel">
 
@@ -125,16 +124,12 @@
 
             </div>
 
-            <!-- BUSCADOR -->
-
             <input type="search"
                 id="student-search"
                 class="student-search"
                 placeholder="Buscar estudiante...">
 
             <p id="student-message" role="status"></p>
-
-            <!-- TABLA DE ESTUDIANTES -->
 
             <div class="table-container">
 
@@ -143,9 +138,13 @@
                     <thead>
 
                         <tr>
+
                             <th>N°</th>
+
                             <th>Nombre completo</th>
+
                             <th>Acciones</th>
+
                         </tr>
 
                     </thead>
@@ -155,8 +154,6 @@
                 </table>
 
             </div>
-
-            <!-- SIN ESTUDIANTES -->
 
             <div id="empty-students"
                 class="empty-state" hidden>
@@ -171,7 +168,7 @@
 
         </section>
 
-        <!-- PANEL DE ACTIVIDADES -->
+        <!-- ACTIVIDADES -->
 
         <section id="activities-panel"
             class="course-panel" hidden>
@@ -189,8 +186,6 @@
             </div>
 
             <p id="activity-message" role="status"></p>
-
-            <!-- TABLA DE ACTIVIDADES -->
 
             <div class="table-container">
 
@@ -220,8 +215,6 @@
 
             </div>
 
-            <!-- SIN ACTIVIDADES -->
-
             <div id="empty-activities"
                 class="empty-state" hidden>
 
@@ -235,7 +228,7 @@
 
         </section>
 
-        <!-- PANEL DE CALIFICACIONES -->
+        <!-- CALIFICACIONES -->
 
         <section id="grades-panel"
             class="course-panel" hidden>
@@ -256,8 +249,6 @@
 
             <p id="grades-message" role="status"></p>
 
-            <!-- TABLA DE CALIFICACIONES -->
-
             <div class="table-container">
 
                 <table class="student-table">
@@ -274,7 +265,7 @@
 
     </main>
 
-    <!-- FORMULARIO DE ESTUDIANTE -->
+    <!-- FORMULARIO DE ESTUDIANTES -->
 
     <dialog id="student-modal" class="modal">
 
@@ -336,7 +327,7 @@
 
     </dialog>
 
-    <!-- FORMULARIO PARA IMPORTAR ESTUDIANTES -->
+    <!-- IMPORTAR ESTUDIANTES -->
 
     <dialog id="import-modal" class="modal">
 
@@ -397,13 +388,13 @@
 
     <script src="supabase.js"></script>
 
-    <!-- FUNCIONES DEL CURSO -->
+    <!-- FUNCIONES -->
 
     <script src="course.js"></script>
 
-    <!-- FUNCIONES DE ACTIVIDADES -->
-
     <script src="activities.js"></script>
+
+    <script src="grades.js"></script>
 
 </body>
 </html>
