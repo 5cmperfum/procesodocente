@@ -17,6 +17,7 @@ const allowedColors = [
 let selectedColor = "#0B2240";
 let editingCourseId = null;
 let savingCourse = false;
+let deletingCourse = false;
 
 // SELECCIONAR COLOR
 
@@ -56,7 +57,11 @@ document.querySelectorAll(".color-option")
 
 function openCourseModal(course = null) {
 
-    if (savingCourse || courseModal.open) return;
+    if (
+        savingCourse ||
+        deletingCourse ||
+        courseModal.open
+    ) return;
 
     courseForm.reset();
     formMessage.textContent = "";
@@ -115,7 +120,7 @@ courseForm.addEventListener("submit", async event => {
 
     event.preventDefault();
 
-    if (savingCourse) return;
+    if (savingCourse || deletingCourse) return;
 
     const courseData = {
 
@@ -229,6 +234,82 @@ function createElement(tag, className, text) {
 
 }
 
+// ELIMINAR CURSO CON CONFIRMACIÓN
+
+async function deleteCourse(course, button) {
+
+    if (deletingCourse || savingCourse) return;
+
+    const confirmed = window.confirm(
+
+        "¿Estás seguro de que deseas eliminar este curso?\n\n" +
+
+        course.name + " - " + course.subject + "\n" +
+        "Año escolar: " + course.year + "\n\n" +
+
+        "Se eliminarán permanentemente:\n" +
+        "- Todos los estudiantes.\n" +
+        "- Las actividades de los tres trimestres.\n" +
+        "- Todos los puntajes y calificaciones.\n\n" +
+
+        "Esta acción no se puede deshacer."
+
+    );
+
+    if (!confirmed) return;
+
+    deletingCourse = true;
+
+    button.disabled = true;
+    button.textContent = "Eliminando...";
+
+    coursesMessage.textContent = "";
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("courses")
+            .delete()
+            .eq("id", course.id)
+            .select("id")
+            .single();
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data || data.id !== course.id) {
+
+            throw new Error(
+                "No se pudo confirmar la eliminación."
+            );
+
+        }
+
+        const refreshed = await loadCourses();
+
+        coursesMessage.textContent = refreshed
+            ? "Curso eliminado correctamente."
+            : "Curso eliminado. Recarga la página para actualizar la lista.";
+
+    } catch (error) {
+
+        console.error(error);
+
+        coursesMessage.textContent =
+            "No se pudo confirmar la eliminación. Recarga la página antes de volver a intentarlo.";
+
+    } finally {
+
+        deletingCourse = false;
+
+        button.disabled = false;
+        button.textContent = "Eliminar";
+
+    }
+
+}
+
 // CREAR TARJETA DEL CURSO
 
 function createCourseCard(course) {
@@ -276,16 +357,22 @@ function createCourseCard(course) {
 
     const actions = createElement("div", "course-actions");
 
+    // BOTÓN VER CURSO
+
     const openButton = createElement(
         "button", "primary-button", "Ver curso"
     );
 
     openButton.addEventListener("click", () => {
 
+        if (deletingCourse) return;
+
         window.location.href =
             "course.html?id=" + encodeURIComponent(course.id);
 
     });
+
+    // BOTÓN EDITAR CURSO
 
     const editButton = createElement(
         "button", "secondary-button", "Editar"
@@ -297,7 +384,23 @@ function createCourseCard(course) {
 
     });
 
-    actions.append(openButton, editButton);
+    // BOTÓN ELIMINAR CURSO
+
+    const deleteButton = createElement(
+        "button", "delete-course-button", "Eliminar"
+    );
+
+    deleteButton.addEventListener("click", () => {
+
+        deleteCourse(course, deleteButton);
+
+    });
+
+    actions.append(
+        openButton,
+        editButton,
+        deleteButton
+    );
 
     body.append(period, information, actions);
     card.append(header, body);
@@ -364,12 +467,16 @@ async function loadCourses() {
 
         coursesMessage.textContent = "";
 
+        return true;
+
     } catch (error) {
 
         console.error(error);
 
         coursesMessage.textContent =
             "No se pudieron cargar los cursos. Recarga la página.";
+
+        return false;
 
     }
 
