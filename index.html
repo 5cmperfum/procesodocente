@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ProcesoDocente</title>
+
     <style>
         * {
             box-sizing: border-box;
@@ -93,6 +94,11 @@
             background: #1d4ed8;
         }
 
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .footer {
             text-align: center;
             color: #64748b;
@@ -107,9 +113,11 @@
         }
     </style>
 </head>
+
 <body>
 
     <main class="login-container">
+
         <div class="logo">PD</div>
 
         <h1>ProcesoDocente</h1>
@@ -119,7 +127,9 @@
         </p>
 
         <form id="login-form">
+
             <label for="email">Correo electrónico</label>
+
             <input
                 type="email"
                 id="email"
@@ -129,6 +139,7 @@
             >
 
             <label for="password">Contraseña</label>
+
             <input
                 type="password"
                 id="password"
@@ -138,6 +149,7 @@
             >
 
             <button type="submit">Iniciar sesión</button>
+
         </form>
 
         <p id="message" role="status"></p>
@@ -145,18 +157,17 @@
         <div class="footer">
             ProcesoDocente · Acceso exclusivo para docentes
         </div>
+
     </main>
 
-    <script>
-        document.getElementById('login-form')
-            .addEventListener('submit', function(event) {
-                event.preventDefault();
+    <!-- Biblioteca de Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-                document.getElementById('message').textContent =
-                    'El sistema de autenticación aún no está conectado.';
-            });
-    </script>
+    <!-- Conexión con Supabase -->
+    <script src="supabase.js"></script>
+
+    <!-- Sistema de inicio de sesión -->
+    <script src="script.js"></script>
 
 </body>
 </html>
-
