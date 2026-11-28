@@ -4,9 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ProcesoDocente</title>
+    <title>ProcesoDocente | Iniciar sesión</title>
 
     <style>
+        :root {
+            --navy: #0B2240;
+            --burgundy: #762F3D;
+            --gray-blue: #9AAEBE;
+            --white: #FFFFFF;
+            --light: #F1F4F7;
+        }
+
         * {
             box-sizing: border-box;
             font-family: 'Segoe UI', Arial, sans-serif;
@@ -18,44 +26,57 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            background: #f0f4f8;
-            color: #1e293b;
-            padding: 20px;
+            background: linear-gradient(
+                135deg, #0B2240, #193653
+            );
+            color: var(--navy);
+            padding: 24px;
         }
 
         .login-container {
-            background: white;
+            background: var(--white);
             width: 100%;
-            max-width: 420px;
+            max-width: 440px;
             padding: 40px;
             border-radius: 20px;
-            box-shadow: 0 10px 40px #0000000d;
+            box-shadow: 0 20px 60px #00000030;
+            border-top: 6px solid var(--burgundy);
         }
 
         .logo {
-            background: #2563eb;
+            background: var(--burgundy);
             color: white;
-            width: 60px;
-            height: 60px;
+            width: 65px;
+            height: 65px;
             border-radius: 16px;
             display: grid;
             place-items: center;
-            font-size: 24px;
+            font-size: 26px;
             font-weight: bold;
             margin: auto;
+            letter-spacing: 1px;
         }
 
         h1 {
             text-align: center;
-            font-size: 28px;
-            margin-bottom: 8px;
+            font-size: 29px;
+            margin: 20px 0 8px;
+            color: var(--navy);
         }
 
         .subtitle {
             text-align: center;
             color: #64748b;
             font-size: 14px;
+            line-height: 1.6;
             margin-bottom: 30px;
+        }
+
+        .separator {
+            border: none;
+            height: 1px;
+            background: #e2e8f0;
+            margin-bottom: 25px;
         }
 
         label {
@@ -67,49 +88,87 @@
 
         input {
             width: 100%;
-            padding: 13px;
+            padding: 14px;
             border: 1px solid #cbd5e1;
-            border-radius: 8px;
+            border-radius: 9px;
             margin-bottom: 20px;
             font-size: 15px;
+            color: var(--navy);
+            background: #ffffff;
         }
 
         input:focus {
-            outline: 2px solid #93c5fd;
+            outline: 2px solid var(--gray-blue);
+            border-color: var(--navy);
         }
 
-        button {
-            width: 100%;
-            padding: 14px;
+        .password-container {
+            position: relative;
+        }
+
+        .password-container input {
+            padding-right: 75px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 15px;
             border: none;
-            border-radius: 8px;
-            background: #2563eb;
-            color: white;
-            font-size: 15px;
+            background: transparent;
+            color: var(--burgundy);
+            font-size: 12px;
             font-weight: 600;
             cursor: pointer;
         }
 
-        button:hover {
-            background: #1d4ed8;
+        .login-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 9px;
+            background: var(--burgundy);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
         }
 
-        button:disabled {
+        .login-button:hover {
+            background: #5C2330;
+        }
+
+        .login-button:disabled {
             opacity: 0.6;
             cursor: not-allowed;
-        }
-
-        .footer {
-            text-align: center;
-            color: #64748b;
-            font-size: 12px;
-            margin-top: 25px;
         }
 
         #message {
             text-align: center;
             font-size: 14px;
+            line-height: 1.5;
+            margin-top: 18px;
+        }
+
+        .footer {
+            border-top: 1px solid #e2e8f0;
+            padding-top: 20px;
+            text-align: center;
             color: #64748b;
+            font-size: 12px;
+            margin-top: 25px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 28px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
         }
     </style>
 </head>
@@ -123,8 +182,11 @@
         <h1>ProcesoDocente</h1>
 
         <p class="subtitle">
-            Gestión de evaluaciones y procesos escolares
+            Gestión de evaluaciones<br>
+            y procesos escolares
         </p>
+
+        <hr class="separator">
 
         <form id="login-form">
 
@@ -140,34 +202,75 @@
 
             <label for="password">Contraseña</label>
 
-            <input
-                type="password"
-                id="password"
-                placeholder="Ingresa tu contraseña"
-                autocomplete="current-password"
-                required
-            >
+            <div class="password-container">
 
-            <button type="submit">Iniciar sesión</button>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Ingresa tu contraseña"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    id="toggle-password"
+                    aria-controls="password"
+                    aria-pressed="false"
+                >
+                    Mostrar
+                </button>
+
+            </div>
+
+            <button
+                type="submit"
+                class="login-button"
+            >
+                Iniciar sesión
+            </button>
 
         </form>
 
         <p id="message" role="status"></p>
 
         <div class="footer">
-            ProcesoDocente · Acceso exclusivo para docentes
+            ProcesoDocente<br>
+            Acceso exclusivo para docentes
         </div>
 
     </main>
 
-    <!-- Biblioteca de Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <!-- Conexión con Supabase -->
     <script src="supabase.js"></script>
-
-    <!-- Sistema de inicio de sesión -->
     <script src="script.js"></script>
+
+    <script>
+        const togglePassword =
+            document.getElementById("toggle-password");
+
+        const passwordInput =
+            document.getElementById("password");
+
+        togglePassword.addEventListener("click", function() {
+
+            const isHidden =
+                passwordInput.type === "password";
+
+            passwordInput.type =
+                isHidden ? "text" : "password";
+
+            togglePassword.textContent =
+                isHidden ? "Ocultar" : "Mostrar";
+
+            togglePassword.setAttribute(
+                "aria-pressed",
+                String(isHidden)
+            );
+
+        });
+    </script>
 
 </body>
 </html>
