@@ -1,46 +1,64 @@
 
-.course-container {
-    max-width: 1250px;
-    margin: auto;
-    padding: 25px 35px;
+* {
+    box-sizing: border-box;
 }
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    background: #F1F4F7;
+    color: #22242A;
+    font-family: Arial, sans-serif;
+}
+
+.course-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px;
+}
+
+/* BARRA SUPERIOR */
 
 .course-topbar {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 15px;
+    align-items: center;
     margin-bottom: 25px;
-    color: var(--navy);
+    color: #0B2240;
 }
 
 .back-link {
-    color: var(--navy);
+    color: #0B2240;
     text-decoration: none;
-    font-size: 14px;
     font-weight: 600;
 }
 
 .back-link:hover {
-    color: var(--burgundy);
+    text-decoration: underline;
 }
 
+/* ENCABEZADO DEL CURSO */
+
 .course-banner {
-    background: var(--navy);
+    background: #0B2240;
     color: white;
-    border-radius: 15px;
-    padding: 32px;
-    margin-bottom: 25px;
+    border-radius: 14px;
+    padding: 35px;
+    margin-bottom: 22px;
 }
 
 .course-banner h1 {
-    margin: 0 0 10px;
     font-size: 32px;
+    margin: 0 0 10px;
 }
 
 .course-banner p {
-    margin: 0 0 10px;
     font-size: 18px;
+    margin: 0 0 10px;
 }
 
 .course-banner small {
@@ -48,63 +66,100 @@
     font-size: 14px;
 }
 
-/* PESTAÑAS */
+/* TRIMESTRES */
+
+.trimester-tabs {
+    display: flex;
+    gap: 10px;
+    padding: 8px;
+    background: white;
+    border: 1px solid #DFE5EB;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.trimester-button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #0B2240;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 15px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.trimester-button:hover {
+    background: #F1F4F7;
+}
+
+.trimester-button.active {
+    background: #762F3D;
+    color: white;
+}
+
+/* PESTAÑAS DEL CURSO */
 
 .course-tabs {
     display: flex;
-    gap: 10px;
-    margin-bottom: 22px;
-    border-bottom: 1px solid var(--border);
+    background: white;
+    border-radius: 12px 12px 0 0;
+    border: 1px solid #DFE5EB;
     overflow-x: auto;
 }
 
 .tab-button {
+    flex: 1;
     border: none;
-    background: transparent;
-    color: var(--navy);
-    padding: 14px 22px;
-    border-radius: 8px 8px 0 0;
+    border-bottom: 3px solid transparent;
+    background: white;
+    padding: 18px;
+    font-size: 15px;
+    color: #64748B;
     font-weight: 600;
-    white-space: nowrap;
+    cursor: pointer;
 }
 
 .tab-button.active {
-    background: var(--burgundy);
-    color: white;
+    color: #762F3D;
+    border-bottom-color: #762F3D;
 }
 
-.tab-button:not(.active):hover {
-    background: #E2E8F0;
+.tab-button:hover {
+    background: #F8F9FB;
 }
 
-/* PANEL DE ESTUDIANTES */
+/* CONTENIDO */
 
-.content-panel {
+.course-panel {
     background: white;
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 25px;
+    padding: 28px;
+    border: 1px solid #DFE5EB;
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    min-height: 300px;
 }
 
 .panel-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
     gap: 20px;
+    flex-wrap: wrap;
     margin-bottom: 25px;
 }
 
-.content-panel h2 {
-    color: var(--navy);
+.panel-header h2 {
+    color: #0B2240;
     margin: 0 0 8px;
-    font-size: 23px;
 }
 
-.panel-header p {
-    color: var(--muted);
-    margin: 0;
-    font-size: 13px;
+.panel-header p,
+.panel-header small {
+    color: #64748B;
+    margin: 5px 0;
 }
 
 .panel-actions {
@@ -113,63 +168,79 @@
     gap: 10px;
 }
 
-.search-input {
+/* BOTONES */
+
+.primary-button,
+.secondary-button {
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.primary-button {
+    background: #762F3D;
+    color: white;
+    border: 1px solid #762F3D;
+}
+
+.secondary-button {
+    background: white;
+    color: #0B2240;
+    border: 1px solid #CBD5E1;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #9AAEBE;
+    outline-offset: 3px;
+}
+
+/* BUSCADOR */
+
+.student-search {
     width: 100%;
-    max-width: 400px;
-    padding: 12px 15px;
+    max-width: 380px;
     border: 1px solid #CBD5E1;
     border-radius: 8px;
-    font-size: 14px;
-    color: var(--navy);
+    padding: 12px 15px;
     margin-bottom: 20px;
+    font-size: 14px;
 }
 
-.search-input:focus {
-    outline: 2px solid var(--gray-blue);
-}
+/* TABLAS */
 
-/* TABLA */
-
-.table-wrapper {
+.table-container {
+    width: 100%;
     overflow-x: auto;
 }
 
-.students-table {
+.student-table {
     width: 100%;
     border-collapse: collapse;
-    text-align: left;
-}
-
-.students-table th {
-    background: var(--navy);
-    color: white;
-    padding: 15px;
-    font-size: 13px;
-}
-
-.students-table th:first-child {
-    width: 75px;
-    border-radius: 7px 0 0 0;
-}
-
-.students-table th:last-child {
-    width: 180px;
-    border-radius: 0 7px 0 0;
-}
-
-.students-table td {
-    padding: 15px;
-    border-bottom: 1px solid var(--border);
     font-size: 14px;
-    color: var(--navy);
 }
 
-.students-table tbody tr:nth-child(even) {
-    background: #F8FAFC;
+.student-table th {
+    background: #F1F4F7;
+    color: #0B2240;
+    text-align: left;
+    padding: 14px;
+    white-space: nowrap;
 }
 
-.students-table tbody tr:hover {
-    background: #EDF2F7;
+.student-table td {
+    padding: 14px;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.student-table tbody tr:hover {
+    background: #F8F9FB;
 }
 
 .student-actions {
@@ -177,91 +248,145 @@
     gap: 8px;
 }
 
-.edit-student-button,
-.delete-student-button {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px 12px;
+.edit-student,
+.delete-student {
+    border: 1px solid #CBD5E1;
     background: white;
-    font-size: 12px;
+    border-radius: 6px;
+    padding: 7px 12px;
+    cursor: pointer;
+}
+
+.edit-student {
+    color: #0B2240;
+}
+
+.delete-student {
+    color: #B42318;
+}
+
+/* ESTADOS VACÍOS */
+
+.empty-state {
+    text-align: center;
+    padding: 45px 20px;
+    color: #64748B;
+}
+
+.empty-state h3 {
+    color: #0B2240;
+}
+
+/* FORMULARIOS */
+
+dialog.modal {
+    width: calc(100% - 32px);
+    max-width: 500px;
+    padding: 28px;
+    border: none;
+    border-radius: 14px;
+    background: white;
+    color: #22242A;
+    box-shadow: 0 15px 50px #0003;
+}
+
+dialog::backdrop {
+    background: #0B224080;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h2 {
+    margin: 0;
+    color: #0B2240;
+}
+
+.close-button {
+    border: none;
+    background: transparent;
+    font-size: 25px;
+    cursor: pointer;
+    color: #64748B;
+}
+
+.modal label {
+    display: block;
+    margin: 15px 0 7px;
     font-weight: 600;
+    color: #0B2240;
 }
 
-.edit-student-button {
-    color: var(--navy);
-}
-
-.delete-student-button {
-    color: var(--burgundy);
-}
-
-.delete-student-button:hover {
-    background: #762F3D12;
-}
-
-/* IMPORTACIÓN */
-
-.import-modal {
-    width: min(600px, calc(100% - 32px));
+.modal input,
+.modal textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font: inherit;
 }
 
 .modal textarea {
-    width: 100%;
-    padding: 14px;
-    border: 1px solid #CBD5E1;
-    border-radius: 8px;
-    font-size: 14px;
-    line-height: 1.8;
     resize: vertical;
-    color: var(--navy);
 }
 
-.modal textarea:focus {
-    outline: 2px solid var(--gray-blue);
-}
-
-#import-count {
-    color: var(--muted);
-    font-size: 13px;
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
 }
 
 #student-message,
 #student-form-message,
-#import-message {
-    color: var(--burgundy);
-    font-size: 13px;
-    line-height: 1.6;
+#import-message,
+#activity-message,
+#grades-message {
+    color: #762F3D;
+    font-size: 14px;
 }
 
-@media (max-width: 650px) {
+#import-count {
+    color: #64748B;
+    font-size: 14px;
+}
+
+/* CELULARES */
+
+@media (max-width: 700px) {
 
     .course-container {
-        padding: 20px 15px;
+        padding: 15px;
     }
 
     .course-banner {
-        padding: 24px;
+        padding: 25px;
     }
 
-    .course-banner h1 {
-        font-size: 26px;
+    .course-panel {
+        padding: 15px;
     }
 
-    .content-panel {
-        padding: 16px;
+    .course-topbar {
+        font-size: 12px;
     }
 
+    .trimester-button,
     .tab-button {
-        padding: 12px 15px;
-        font-size: 13px;
+        font-size: 12px;
+        padding: 12px 6px;
     }
 
-    .students-table td {
-        padding: 12px 8px;
+    .panel-actions {
+        width: 100%;
     }
 
-    .student-actions {
-        flex-wrap: wrap;
+    .panel-actions button {
+        flex: 1;
     }
 
 }
