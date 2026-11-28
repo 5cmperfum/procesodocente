@@ -37,6 +37,7 @@ form.addEventListener("submit", async function(event) {
                 "Correo o contraseña incorrectos.";
 
             return;
+
         }
 
         message.style.color = "#16803c";
@@ -45,10 +46,7 @@ form.addEventListener("submit", async function(event) {
 
         document.getElementById("password").value = "";
 
-        // Activaremos esta redirección cuando
-        // terminemos de crear el panel principal.
-
-        // window.location.href = "dashboard.html";
+        window.location.replace("dashboard.html");
 
     } catch (error) {
 
