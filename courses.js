@@ -76,8 +76,8 @@ function openCourseModal(course = null) {
     document.getElementById("course-year").value =
         course ? course.year : new Date().getFullYear();
 
-    document.getElementById("course-semester").value =
-        course ? course.semester : 1;
+    document.getElementById("course-trimester").value =
+        course ? course.trimester : 1;
 
     selectColor(course ? course.color : "#0B2240");
 
@@ -130,8 +130,8 @@ courseForm.addEventListener("submit", async event => {
             document.getElementById("course-year").value
         ),
 
-        semester: Number(
-            document.getElementById("course-semester").value
+        trimester: Number(
+            document.getElementById("course-trimester").value
         ),
 
         color: selectedColor
@@ -142,6 +142,15 @@ courseForm.addEventListener("submit", async event => {
 
         formMessage.textContent =
             "Completa todos los campos obligatorios.";
+
+        return;
+
+    }
+
+    if (![1, 2, 3].includes(courseData.trimester)) {
+
+        formMessage.textContent =
+            "Selecciona un trimestre válido.";
 
         return;
 
@@ -249,7 +258,7 @@ function createCourseCard(course) {
     const period = createElement(
         "p",
         "course-period",
-        course.year + " · " + course.semester + "° semestre"
+        course.year + " · " + course.trimester + "° trimestre"
     );
 
     const information = createElement(
