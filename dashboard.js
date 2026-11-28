@@ -2,6 +2,8 @@
 const app = document.getElementById("app");
 const loading = document.getElementById("loading");
 
+// COMPROBAR SESIÓN
+
 async function checkSession() {
 
     try {
@@ -10,8 +12,10 @@ async function checkSession() {
             await supabaseClient.auth.getUser();
 
         if (error || !data.user) {
+
             window.location.replace("index.html");
             return;
+
         }
 
         const user = data.user;
@@ -25,6 +29,8 @@ async function checkSession() {
         loading.hidden = true;
         app.hidden = false;
 
+        await loadCourses();
+
     } catch (error) {
 
         loading.textContent =
@@ -36,7 +42,7 @@ async function checkSession() {
 
 checkSession();
 
-supabaseClient.auth.onAuthStateChange((event) => {
+supabaseClient.auth.onAuthStateChange(event => {
 
     if (event === "SIGNED_OUT") {
         window.location.replace("index.html");
@@ -44,45 +50,53 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
 });
 
+// NAVEGACIÓN
+
 const navButtons =
     document.querySelectorAll(".nav-button[data-page]");
+
+function showPage(page) {
+
+    navButtons.forEach(button => {
+
+        button.classList.toggle(
+            "active",
+            button.dataset.page === page
+        );
+
+    });
+
+    document.getElementById("page-title").textContent =
+        page === "Inicio" ? "Panel principal" : page;
+
+    document.getElementById("home-section").hidden =
+        page !== "Inicio";
+
+    document.getElementById("courses-section").hidden =
+        page !== "Inicio" && page !== "Mis cursos";
+
+    document.getElementById("recent-section").hidden =
+        page !== "Inicio";
+
+    document.getElementById("other-section").hidden =
+        page === "Inicio" || page === "Mis cursos";
+
+    document.getElementById("section-title").textContent =
+        page;
+
+}
 
 navButtons.forEach(button => {
 
     button.addEventListener("click", () => {
 
-        navButtons.forEach(item => {
-            item.classList.remove("active");
-        });
-
-        button.classList.add("active");
-
-        const page = button.dataset.page;
-
-        document.getElementById("page-title").textContent =
-            page === "Inicio" ? "Panel principal" : page;
-
-        document.getElementById("home-section").hidden =
-            page !== "Inicio";
-
-        document.getElementById("other-section").hidden =
-            page === "Inicio";
-
-        document.getElementById("section-title").textContent =
-            page;
+        showPage(button.dataset.page);
 
     });
 
 });
 
-document.getElementById("new-course")
-    .addEventListener("click", () => {
-
-        document.querySelector(
-            '[data-page="Mis cursos"]'
-        ).click();
-
-    });
+// CERRAR SESIÓN
 
 document.getElementById("logout-button")
     .addEventListener("click", async () => {
@@ -93,8 +107,10 @@ document.getElementById("logout-button")
                 await supabaseClient.auth.signOut();
 
             if (error) {
+
                 alert("No se pudo cerrar la sesión.");
                 return;
+
             }
 
             window.location.replace("index.html");
