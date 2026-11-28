@@ -56,6 +56,8 @@ document.querySelectorAll(".color-option")
 
 function openCourseModal(course = null) {
 
+    if (savingCourse) return;
+
     courseForm.reset();
     formMessage.textContent = "";
 
@@ -230,6 +232,8 @@ function createElement(tag, className, text) {
 
 }
 
+// CREAR TARJETA DEL CURSO
+
 function createCourseCard(course) {
 
     const card = createElement("article", "course-card");
@@ -275,6 +279,8 @@ function createCourseCard(course) {
 
     const actions = createElement("div", "course-actions");
 
+    // BOTÓN VER CURSO
+
     const openButton = createElement(
         "button", "primary-button", "Ver curso"
     );
@@ -282,17 +288,20 @@ function createCourseCard(course) {
     openButton.addEventListener("click", () => {
 
         window.location.href =
-        "course.html?id=" + encodeURIComponent(course.id);
-        );
+            "course.html?id=" + encodeURIComponent(course.id);
 
     });
+
+    // BOTÓN EDITAR CURSO
 
     const editButton = createElement(
         "button", "secondary-button", "Editar"
     );
 
     editButton.addEventListener("click", () => {
+
         openCourseModal(course);
+
     });
 
     actions.append(openButton, editButton);
