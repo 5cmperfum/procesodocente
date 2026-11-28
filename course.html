@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ProcesoDocente | Mi curso</title>
+
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="courses.css">
+    <link rel="stylesheet" href="course.css">
+</head>
+
+<body>
+
+    <div id="loading" class="loading">
+        Cargando curso...
+    </div>
+
+    <main id="course-app" class="course-container" hidden>
+
+        <header class="course-topbar">
+
+            <a href="dashboard.html" class="back-link">
+                ← Volver a mis cursos
+            </a>
+
+            <strong>ProcesoDocente</strong>
+
+        </header>
+
+        <section class="course-banner" id="course-banner">
+
+            <h1 id="course-title"></h1>
+            <p id="course-subject"></p>
+            <small id="course-period"></small>
+
+        </section>
+
+        <nav class="course-tabs">
+
+            <button class="tab-button active" data-tab="students">
+                Estudiantes
+            </button>
+
+            <button class="tab-button" data-tab="activities">
+                Actividades
+            </button>
+
+            <button class="tab-button" data-tab="grades">
+                Calificaciones
+            </button>
+
+        </nav>
+
+        <section id="students-panel" class="content-panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h2>Lista de estudiantes</h2>
+                    <p id="student-total">Total: 0 estudiantes</p>
+                </div>
+
+                <div class="panel-actions">
+
+                    <button id="add-student" class="primary-button">
+                        + Agregar estudiante
+                    </button>
+
+                    <button id="import-students" class="secondary-button">
+                        Importar lista
+                    </button>
+
+                </div>
+
+            </div>
+
+            <input
+                type="search"
+                id="student-search"
+                class="search-input"
+                placeholder="Buscar estudiante..."
+                aria-label="Buscar estudiante"
+            >
+
+            <p id="student-message" role="status"></p>
+
+            <div class="table-wrapper">
+
+                <table class="students-table">
+
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Nombre del estudiante</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="student-list"></tbody>
+
+                </table>
+
+            </div>
+
+            <div id="empty-students" class="empty-state" hidden>
+
+                <h3>Aún no tienes estudiantes</h3>
+
+                <p>
+                    Agrega estudiantes individualmente
+                    o importa una lista desde Excel.
+                </p>
+
+            </div>
+
+        </section>
+
+        <section id="activities-panel" class="content-panel" hidden>
+
+            <h2>Actividades de proceso</h2>
+
+            <p>Esta sección estará disponible próximamente.</p>
+
+        </section>
+
+        <section id="grades-panel" class="content-panel" hidden>
+
+            <h2>Calificaciones</h2>
+
+            <p>Esta sección estará disponible próximamente.</p>
+
+        </section>
+
+        <footer class="main-footer">
+            ProcesoDocente · Gestión de evaluaciones escolares
+        </footer>
+
+    </main>
+
+    <!-- AGREGAR O EDITAR ESTUDIANTE -->
+
+    <dialog id="student-modal" class="modal">
+
+        <div class="modal-header">
+
+            <h2 id="student-modal-title">
+                Agregar estudiante
+            </h2>
+
+            <button type="button" id="close-student-modal"
+                class="close-button" aria-label="Cerrar">
+                ×
+            </button>
+
+        </div>
+
+        <p class="modal-subtitle">
+            Completa los datos del estudiante.
+        </p>
+
+        <form id="student-form">
+
+            <label for="student-number">
+                Número de lista
+            </label>
+
+            <input type="number" id="student-number"
+                min="1" max="10000" required>
+
+            <label for="student-name">
+                Nombre completo
+            </label>
+
+            <input type="text" id="student-name"
+                placeholder="Apellidos, nombres"
+                maxlength="200" required>
+
+            <p id="student-form-message" role="status"></p>
+
+            <div class="modal-actions">
+
+                <button type="button" id="cancel-student"
+                    class="secondary-button">
+                    Cancelar
+                </button>
+
+                <button type="submit" id="save-student"
+                    class="primary-button">
+                    Guardar estudiante
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- IMPORTAR ESTUDIANTES -->
+
+    <dialog id="import-modal" class="modal import-modal">
+
+        <div class="modal-header">
+
+            <h2>Importar estudiantes</h2>
+
+            <button type="button" id="close-import-modal"
+                class="close-button" aria-label="Cerrar">
+                ×
+            </button>
+
+        </div>
+
+        <p class="modal-subtitle">
+            Copia una columna de nombres desde Excel
+            y pégala en el siguiente espacio.
+        </p>
+
+        <form id="import-form">
+
+            <label for="import-text">
+                Lista de estudiantes
+            </label>
+
+            <textarea
+                id="import-text"
+                rows="10"
+                placeholder="Álvarez, Sofía&#10;Contreras, Martín&#10;González, Valentina"
+                required
+            ></textarea>
+
+            <p id="import-count">
+                0 estudiantes detectados
+            </p>
+
+            <p id="import-message" role="status"></p>
+
+            <div class="modal-actions">
+
+                <button type="button" id="cancel-import"
+                    class="secondary-button">
+                    Cancelar
+                </button>
+
+                <button type="submit" id="save-import"
+                    class="primary-button">
+                    Importar estudiantes
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+    <script src="course.js"></script>
+
+</body>
+</html>
