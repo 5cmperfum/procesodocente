@@ -1,0 +1,215 @@
+
+/* TARJETAS DE CURSOS */
+
+.course-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+    gap: 22px;
+}
+
+.course-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px #00000006;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.course-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px #00000010;
+}
+
+.course-card-header {
+    background: var(--navy);
+    color: white;
+    padding: 24px;
+    min-height: 115px;
+}
+
+.course-card-header h3 {
+    font-size: 23px;
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}
+
+.course-card-header p {
+    font-size: 14px;
+    margin: 0;
+    opacity: 0.9;
+    overflow-wrap: anywhere;
+}
+
+.course-card-body {
+    padding: 20px;
+}
+
+.course-period {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0 0 20px;
+}
+
+.course-information {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--navy);
+    margin-bottom: 20px;
+}
+
+.course-actions {
+    display: flex;
+    gap: 8px;
+    border-top: 1px solid var(--border);
+    padding-top: 15px;
+}
+
+.course-actions .primary-button {
+    flex: 1;
+}
+
+.secondary-button {
+    background: white;
+    border: 1px solid #CBD5E1;
+    color: var(--navy);
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.secondary-button:hover {
+    background: var(--light);
+}
+
+/* VENTANA DEL FORMULARIO */
+
+.modal {
+    width: min(480px, calc(100% - 32px));
+    border: none;
+    border-top: 5px solid var(--burgundy);
+    border-radius: 16px;
+    padding: 28px;
+    color: var(--navy);
+    box-shadow: 0 20px 60px #00000030;
+}
+
+.modal::backdrop {
+    background: #0B224080;
+    backdrop-filter: blur(3px);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 23px;
+}
+
+.close-button {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 28px;
+}
+
+.modal-subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 10px 0 25px;
+}
+
+.modal label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.modal input,
+.modal select {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+    color: var(--navy);
+    background: white;
+    margin-bottom: 20px;
+}
+
+.modal input:focus,
+.modal select:focus {
+    outline: 2px solid var(--gray-blue);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.color-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 12px 0 22px;
+}
+
+.color-option {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 3px solid white;
+    outline: 1px solid #CBD5E1;
+}
+
+.color-option.selected {
+    outline: 2px solid var(--navy);
+}
+
+.color-option.selected::after {
+    content: "✓";
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+#form-message,
+#courses-message {
+    font-size: 13px;
+    color: var(--burgundy);
+    line-height: 1.5;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    .course-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modal {
+        padding: 20px;
+    }
+}
