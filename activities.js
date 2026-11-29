@@ -6,7 +6,7 @@ let activityTrimester = 1;
 let savingActivity = false;
 let deletingActivity = false;
 
-// CREAR FORMULARIO DE ACTIVIDADES
+// CREAR FORMULARIO
 
 const activityModal = document.createElement("dialog");
 
@@ -15,12 +15,18 @@ activityModal.className = "modal";
 
 activityModal.innerHTML = `
     <div class="modal-header">
-        <h2 id="activity-modal-title">Nueva actividad</h2>
+
+        <h2 id="activity-modal-title">
+            Nueva actividad
+        </h2>
 
         <button type="button"
             id="close-activity-modal"
             class="close-button"
-            aria-label="Cerrar">×</button>
+            aria-label="Cerrar">
+            ×
+        </button>
+
     </div>
 
     <p id="activity-trimester-label"></p>
@@ -58,6 +64,7 @@ activityModal.innerHTML = `
         <div class="form-row">
 
             <div>
+
                 <label for="activity-min">
                     Puntaje mínimo
                 </label>
@@ -69,9 +76,11 @@ activityModal.innerHTML = `
                     step="0.01"
                     value="0"
                     required>
+
             </div>
 
             <div>
+
                 <label for="activity-max">
                     Puntaje máximo
                 </label>
@@ -82,23 +91,13 @@ activityModal.innerHTML = `
                     max="99999999.99"
                     step="0.01"
                     required>
+
             </div>
 
         </div>
 
-        <label for="activity-requirement">
-            Exigencia (%)
-        </label>
-
-        <input type="number"
-            id="activity-requirement"
-            min="0.01"
-            max="99.99"
-            step="0.01"
-            value="60"
-            required>
-
-        <p id="activity-form-message" role="status"></p>
+        <p id="activity-form-message"
+            role="status"></p>
 
         <div class="modal-actions">
 
@@ -126,30 +125,45 @@ document.body.appendChild(activityModal);
 const newActivityButton = document.createElement("button");
 
 newActivityButton.id = "new-activity";
+
 newActivityButton.className = "primary-button";
+
 newActivityButton.textContent = "+ Nueva actividad";
 
 document.querySelector(
     "#activities-panel .panel-header"
 ).appendChild(newActivityButton);
 
-// COLUMNA DE ACCIONES
+// ENCABEZADO DE LA TABLA
 
 const activityTableHeader = document.querySelector(
     "#activities-panel thead tr"
 );
 
-const activityActionsHeader = document.createElement("th");
+activityTableHeader.replaceChildren();
 
-activityActionsHeader.textContent = "Acciones";
+[
+    "Actividad",
+    "Fecha",
+    "Puntaje mínimo",
+    "Puntaje máximo",
+    "Acciones"
+].forEach(title => {
 
-activityTableHeader.appendChild(activityActionsHeader);
+    const th = document.createElement("th");
+
+    th.textContent = title;
+
+    activityTableHeader.appendChild(th);
+
+});
 
 // RESUMEN DE PUNTAJES
 
 const activitySummary = document.createElement("div");
 
 activitySummary.id = "activity-summary";
+
 activitySummary.className = "activity-summary";
 
 document.getElementById("activities-panel")
@@ -210,16 +224,15 @@ function openActivityModal(activity = null) {
         activity ? activity.description || "" : "";
 
     $("activity-date").value =
-        activity ? activity.activity_date : getLocalActivityDate();
+        activity
+            ? activity.activity_date
+            : getLocalActivityDate();
 
     $("activity-min").value =
         activity ? activity.min_points : 0;
 
     $("activity-max").value =
         activity ? activity.max_points : "";
-
-    $("activity-requirement").value =
-        activity ? activity.requirement : 60;
 
     $("save-activity").textContent =
         activity ? "Guardar cambios" : "Guardar actividad";
@@ -287,11 +300,7 @@ $("activity-form").addEventListener("submit", async event => {
 
         min_points: Number($("activity-min").value),
 
-        max_points: Number($("activity-max").value),
-
-        requirement: Number(
-            $("activity-requirement").value
-        )
+        max_points: Number($("activity-max").value)
 
     };
 
@@ -318,19 +327,6 @@ $("activity-form").addEventListener("submit", async event => {
 
         message.textContent =
             "El puntaje máximo debe ser mayor que el mínimo.";
-
-        return;
-
-    }
-
-    if (
-        !Number.isFinite(activityData.requirement) ||
-        activityData.requirement <= 0 ||
-        activityData.requirement >= 100
-    ) {
-
-        message.textContent =
-            "La exigencia debe ser mayor que 0 y menor que 100.";
 
         return;
 
@@ -468,7 +464,7 @@ async function deleteActivity(activity, button) {
 
 }
 
-// ACTUALIZAR TABLA DE ACTIVIDADES
+// MOSTRAR ACTIVIDADES
 
 renderActivities = function (activities) {
 
@@ -486,6 +482,7 @@ renderActivities = function (activities) {
     activities.forEach(activity => {
 
         totalMin += Number(activity.min_points);
+
         totalMax += Number(activity.max_points);
 
         const row = element("tr");
@@ -555,8 +552,6 @@ renderActivities = function (activities) {
 
             element("td", activity.max_points),
 
-            element("td", activity.requirement + "%"),
-
             actions
 
         );
@@ -564,6 +559,8 @@ renderActivities = function (activities) {
         $("activity-list").appendChild(row);
 
     });
+
+    // RESUMEN DEL TRIMESTRE
 
     activitySummary.replaceChildren();
 
