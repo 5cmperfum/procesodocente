@@ -1,6 +1,19 @@
 
 // NAVEGACIÓN POR TECLADO EN CALIFICACIONES
 
+function getVisibleScoreInputs(row) {
+
+    return Array.from(
+        row.querySelectorAll(".score-input")
+    ).filter(input =>
+
+        !input.closest("td").hidden &&
+        !input.disabled
+
+    );
+
+}
+
 document.addEventListener("keydown", event => {
 
     const input = event.target;
@@ -16,17 +29,17 @@ document.addEventListener("keydown", event => {
     ) return;
 
     const allowedKeys = [
+
         "Enter",
         "Tab",
         "ArrowUp",
         "ArrowDown",
         "ArrowLeft",
         "ArrowRight"
+
     ];
 
     if (!allowedKeys.includes(event.key)) return;
-
-    // OBTENER LAS FILAS VISIBLES
 
     const rows = Array.from(
         document.querySelectorAll("#grades-list tr")
@@ -38,18 +51,16 @@ document.addEventListener("keydown", event => {
 
     if (rowIndex === -1) return;
 
-    const currentInputs = Array.from(
-        currentRow.querySelectorAll(".score-input")
-    );
+    const currentInputs =
+        getVisibleScoreInputs(currentRow);
 
     const columnIndex = currentInputs.indexOf(input);
 
     if (columnIndex === -1) return;
 
     let nextRow = rowIndex;
-    let nextColumn = columnIndex;
 
-    // DETERMINAR DIRECCIÓN
+    let nextColumn = columnIndex;
 
     switch (event.key) {
 
@@ -88,9 +99,10 @@ document.addEventListener("keydown", event => {
 
                 if (nextRow >= 0) {
 
-                    nextColumn = rows[nextRow]
-                        .querySelectorAll(".score-input")
-                        .length - 1;
+                    nextColumn =
+                        getVisibleScoreInputs(
+                            rows[nextRow]
+                        ).length - 1;
 
                 }
 
@@ -100,20 +112,20 @@ document.addEventListener("keydown", event => {
 
     }
 
-    // COMPROBAR LOS LÍMITES
-
     if (nextRow < 0 || nextRow >= rows.length) {
 
         if (event.key !== "Tab") {
+
             event.preventDefault();
+
         }
 
         return;
 
     }
 
-    const nextInputs = rows[nextRow]
-        .querySelectorAll(".score-input");
+    const nextInputs =
+        getVisibleScoreInputs(rows[nextRow]);
 
     if (
         nextColumn < 0 ||
@@ -121,7 +133,9 @@ document.addEventListener("keydown", event => {
     ) {
 
         if (event.key !== "Tab") {
+
             event.preventDefault();
+
         }
 
         return;
@@ -130,14 +144,12 @@ document.addEventListener("keydown", event => {
 
     const nextInput = nextInputs[nextColumn];
 
-    if (nextInput.disabled) return;
-
     event.preventDefault();
 
-    // SELECCIONAR LA SIGUIENTE CASILLA
-
     nextInput.focus({
+
         preventScroll: true
+
     });
 
     nextInput.select();
@@ -145,9 +157,7 @@ document.addEventListener("keydown", event => {
     nextInput.scrollIntoView({
 
         behavior: "auto",
-
         block: "nearest",
-
         inline: "nearest"
 
     });
