@@ -1,0 +1,170 @@
+
+/* CONTROLES DE VISUALIZACIÓN */
+
+.grade-view-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin: 20px 0;
+}
+
+/* BOTONES DE VISTA */
+
+.grade-view-buttons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    padding: 5px;
+    background: #F1F4F7;
+    border: 1px solid #DFE5EB;
+    border-radius: 10px;
+}
+
+.grade-view-button {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #64748B;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s,
+                color 0.15s;
+}
+
+.grade-view-button:hover {
+    background: #E2E8F0;
+    color: #0B2240;
+}
+
+.grade-view-button.active {
+    background: #0B2240;
+    color: #FFFFFF;
+}
+
+.grade-view-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* SELECTOR DE ACTIVIDADES */
+
+.grade-activity-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 400px;
+}
+
+.grade-activity-selector label {
+    color: #0B2240;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#selected-grade-activity {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #CBD5E1;
+    border-radius: 9px;
+    background: #FFFFFF;
+    color: #0B2240;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+#selected-grade-activity:focus {
+    outline: 2px solid #762F3D22;
+    border-color: #762F3D;
+}
+
+/* INFORMACIÓN DE LA ACTIVIDAD */
+
+.grade-activity-info {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.activity-view-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    background: #F1F4F7;
+    border: 1px solid #DFE5EB;
+    border-radius: 10px;
+}
+
+.activity-view-card span {
+    color: #64748B;
+    font-size: 13px;
+}
+
+.activity-view-card strong {
+    color: #0B2240;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+/* TABLA POR ACTIVIDAD */
+
+#grades-panel.specific-grade-view .student-table {
+    min-width: 400px;
+}
+
+#grades-panel.specific-grade-view .grade-student-name {
+    width: 65%;
+    max-width: none;
+}
+
+#grades-panel.specific-grade-view .score-input {
+    width: 110px;
+}
+
+/* OCULTAR COLUMNAS Y CONTROLES */
+
+#grades-panel [hidden] {
+    display: none !important;
+}
+
+/* ADAPTACIÓN A CELULARES */
+
+@media (max-width: 700px) {
+
+    .grade-view-buttons {
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    .grade-view-button {
+        flex: 1;
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    .grade-activity-selector {
+        max-width: 100%;
+    }
+
+    .grade-activity-info {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .activity-view-card {
+        padding: 12px;
+    }
+
+    .activity-view-card strong {
+        font-size: 20px;
+    }
+
+    #grades-panel.specific-grade-view .score-input {
+        width: 80px;
+    }
+
+}
