@@ -3,8 +3,11 @@
 
 let savingGrades = false;
 let gradeChanges = new Map();
+let savedRequirement = 60;
+let requirementReady = false;
+let requirementRequest = 0;
 
-// CONTROLES DEL PANEL
+// CONTROLES SUPERIORES
 
 const gradesControls = document.createElement("div");
 
@@ -13,21 +16,22 @@ gradesControls.className = "grades-controls";
 gradesControls.innerHTML = `
     <div class="grade-requirement">
         <label for="final-requirement">
-            Exigencia de la nota acumulada (%)
+            Exigencia del trimestre (%)
         </label>
 
         <input type="number"
             id="final-requirement"
-            min="1"
-            max="99"
-            step="1"
-            value="60">
+            min="0.01"
+            max="99.99"
+            step="0.01"
+            value="60"
+            disabled>
     </div>
 
     <button id="save-grades"
         class="primary-button"
         disabled>
-        Guardar puntajes
+        Guardar cambios
     </button>
 `;
 
@@ -35,14 +39,54 @@ document.querySelector(
     "#grades-panel .panel-header"
 ).appendChild(gradesControls);
 
+// RESUMEN DEL TRIMESTRE
+
+const gradesSummary = document.createElement("div");
+
+gradesSummary.className = "grades-summary";
+
+gradesSummary.innerHTML = `
+    <div class="grade-summary-card">
+        <span>Estudiantes</span>
+        <strong id="grades-student-count">0</strong>
+    </div>
+
+    <div class="grade-summary-card">
+        <span>Actividades</span>
+        <strong id="grades-activity-count">0</strong>
+    </div>
+
+    <div class="grade-summary-card">
+        <span>Puntaje máximo</span>
+        <strong id="grades-max-points">0 pts.</strong>
+    </div>
+`;
+
+document.querySelector(
+    "#grades-panel .panel-header"
+).after(gradesSummary);
+
+// BUSCADOR
+
+const gradesSearch = document.createElement("input");
+
+gradesSearch.type = "search";
+gradesSearch.id = "grades-search";
+gradesSearch.className = "grades-search";
+gradesSearch.placeholder = "Buscar estudiante...";
+gradesSearch.setAttribute("aria-label", "Buscar estudiante");
+
+gradesSummary.after(gradesSearch);
+
+// MENSAJE DE GUARDADO
+
 const gradeNotice = document.createElement("p");
 
 gradeNotice.id = "grade-notice";
 gradeNotice.className = "grade-notice";
 gradeNotice.setAttribute("role", "status");
 
-document.getElementById("grades-panel")
-    .appendChild(gradeNotice);
+gradesSearch.after(gradeNotice);
 
 // CALCULAR NOTA CHILENA
 
@@ -50,8 +94,10 @@ function calculateGrade(points, min, max, requirement) {
 
     if (max <= min) return null;
 
-    const percentage =
-        (points - min) / (max - min);
+    const percentage = Math.max(
+        0,
+        Math.min(1, (points - min) / (max - min))
+    );
 
     const limit = requirement / 100;
 
@@ -72,15 +118,11 @@ function calculateGrade(points, min, max, requirement) {
 
 }
 
-// FORMATEAR NOTA
-
 function formatGrade(grade) {
 
     return grade.toFixed(1).replace(".", ",");
 
 }
-
-// IDENTIFICADOR DEL PUNTAJE
 
 function gradeKey(studentId, activityId) {
 
@@ -88,28 +130,146 @@ function gradeKey(studentId, activityId) {
 
 }
 
-// CONTROLAR CAMBIOS PENDIENTES
+// EXIGENCIA DEL TRIMESTRE
+
+function requirementChanged() {
+
+    return $("final-requirement").value === "" ||
+        Number($("final-requirement").value) !== savedRequirement;
+
+}
+
+function hasGradeChanges() {
+
+    return gradeChanges.size > 0 ||
+        (requirementReady && requirementChanged());
+
+}
 
 function updateSaveButton() {
 
     $("save-grades").disabled =
-        savingGrades || gradeChanges.size === 0;
+        savingGrades ||
+        !requirementReady ||
+        !hasGradeChanges();
 
     $("grade-notice").textContent =
-        gradeChanges.size > 0
-            ? gradeChanges.size + " cambios sin guardar."
+        hasGradeChanges()
+            ? "Tienes cambios sin guardar."
             : "";
 
 }
 
-// MOSTRAR TABLA DE CALIFICACIONES
+async function loadGradeRequirement() {
+
+    const request = ++requirementRequest;
+
+    const trimester = currentTrimester;
+
+    const column = "requirement_t" + trimester;
+
+    requirementReady = false;
+
+    $("final-requirement").disabled = true;
+    $("save-grades").disabled = true;
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("courses")
+            .select(column)
+            .eq("id", courseId)
+            .single();
+
+        if (
+            request !== requirementRequest ||
+            trimester !== currentTrimester
+        ) return;
+
+        if (error) throw error;
+
+        savedRequirement = Number(data[column]);
+
+        if (
+            !Number.isFinite(savedRequirement) ||
+            savedRequirement <= 0 ||
+            savedRequirement >= 100
+        ) {
+
+            throw new Error("Exigencia inválida");
+
+        }
+
+        $("final-requirement").value = savedRequirement;
+
+        requirementReady = true;
+
+        $("final-requirement").disabled = false;
+
+        updateAllGrades();
+
+        updateSaveButton();
+
+    } catch (error) {
+
+        if (request !== requirementRequest) return;
+
+        console.error(error);
+
+        $("grade-notice").textContent =
+            "No se pudo cargar la exigencia del trimestre. Recarga la página.";
+
+    }
+
+}
+
+// ACTUALIZAR TODAS LAS NOTAS
+
+function updateAllGrades() {
+
+    $("grades-list")
+        .querySelectorAll("tr")
+        .forEach(row => {
+
+            if (row.updateGrade) {
+
+                row.updateGrade();
+
+            }
+
+        });
+
+}
+
+// MOSTRAR TABLA
 
 renderGrades = function (activities, scores) {
 
     $("grades-head").replaceChildren();
     $("grades-list").replaceChildren();
 
-    updateSaveButton();
+    const totalMax = activities.reduce(
+        (sum, activity) =>
+            sum + Number(activity.max_points),
+        0
+    );
+
+    const totalMin = activities.reduce(
+        (sum, activity) =>
+            sum + Number(activity.min_points),
+        0
+    );
+
+    $("grades-student-count").textContent =
+        students.length;
+
+    $("grades-activity-count").textContent =
+        activities.length;
+
+    $("grades-max-points").textContent =
+        Number(totalMax.toFixed(2)) + " pts.";
+
+    loadGradeRequirement();
 
     if (activities.length === 0) {
 
@@ -130,14 +290,14 @@ renderGrades = function (activities, scores) {
     }
 
     $("grades-message").textContent =
-        "Ingresa los puntajes y presiona Guardar puntajes. " +
-        "Deja vacías las evaluaciones pendientes.";
+        "Ingresa los puntajes y guarda los cambios. " +
+        "El asterisco (*) indica una nota provisional.";
 
     const header = element("tr");
 
     header.append(
 
-        element("th", "N°"),
+        element("th", "N°", "grade-number"),
 
         element("th", "Estudiante", "grade-student-name")
 
@@ -179,11 +339,8 @@ renderGrades = function (activities, scores) {
     scores.forEach(score => {
 
         scoreMap.set(
-
             gradeKey(score.student_id, score.activity_id),
-
             score
-
         );
 
     });
@@ -192,9 +349,17 @@ renderGrades = function (activities, scores) {
 
         const row = element("tr");
 
+        row.dataset.studentName = student.full_name;
+
+        row.dataset.studentNumber = student.list_number;
+
         row.append(
 
-            element("td", student.list_number),
+            element(
+                "td",
+                student.list_number,
+                "grade-number"
+            ),
 
             element(
                 "td",
@@ -219,18 +384,19 @@ renderGrades = function (activities, scores) {
 
             const cell = element("td");
 
+            const wrapper = element(
+                "div",
+                undefined,
+                "score-cell"
+            );
+
             const input = document.createElement("input");
 
             input.type = "number";
-
             input.className = "score-input";
-
             input.min = activity.min_points;
-
             input.max = activity.max_points;
-
             input.step = "0.01";
-
             input.placeholder = "—";
 
             input.setAttribute(
@@ -261,11 +427,8 @@ renderGrades = function (activities, scores) {
             const options = [
 
                 ["pending", "Pendiente"],
-
                 ["completed", "Evaluado"],
-
                 ["absent", "Ausente"],
-
                 ["not_submitted", "No entregado"]
 
             ];
@@ -275,16 +438,15 @@ renderGrades = function (activities, scores) {
                 const item = document.createElement("option");
 
                 item.value = option[0];
-
                 item.textContent = option[1];
 
                 status.appendChild(item);
 
             });
 
-            status.value = existing
-                ? existing.status
-                : "pending";
+            status.value = existing?.status || "pending";
+
+            wrapper.dataset.status = status.value;
 
             function registerChange() {
 
@@ -294,31 +456,29 @@ renderGrades = function (activities, scores) {
                     ? null
                     : Number(value);
 
-                if (status.value === "completed") {
+                wrapper.dataset.status = status.value;
 
-                    if (
+                if (
+                    status.value === "completed" &&
+                    (
                         points === null ||
                         !Number.isFinite(points) ||
                         points < Number(activity.min_points) ||
                         points > Number(activity.max_points) ||
                         !input.checkValidity()
-                    ) {
+                    )
+                ) {
 
-                        input.classList.add("invalid-score");
+                    input.classList.add("invalid-score");
 
-                        gradeChanges.set(key, {
+                    gradeChanges.set(key, {
+                        invalid: true
+                    });
 
-                            invalid: true
+                    updateSaveButton();
+                    updateRow();
 
-                        });
-
-                        updateSaveButton();
-
-                        updateRow();
-
-                        return;
-
-                    }
+                    return;
 
                 }
 
@@ -371,14 +531,14 @@ renderGrades = function (activities, scores) {
             inputs.push({
 
                 input,
-
                 status,
-
                 activity
 
             });
 
-            cell.append(input, status);
+            wrapper.append(input, status);
+
+            cell.appendChild(wrapper);
 
             row.appendChild(cell);
 
@@ -394,18 +554,12 @@ renderGrades = function (activities, scores) {
 
         row.append(totalCell, gradeCell);
 
-        // ACTUALIZAR NOTA DE CADA ESTUDIANTE
+        // CALCULAR PUNTAJE ACUMULADO
 
         function updateRow() {
 
             let total = 0;
-
-            let totalMin = 0;
-
-            let totalMax = 0;
-
             let completed = 0;
-
             let invalid = false;
 
             inputs.forEach(item => {
@@ -444,22 +598,27 @@ renderGrades = function (activities, scores) {
 
                 total += points;
 
-                totalMin += min;
-
-                totalMax += max;
-
                 completed++;
 
             });
 
-            gradeCell.classList.remove(
-                "grade-approved",
-                "grade-failed"
-            );
+            gradeCell.replaceChildren();
 
-            if (invalid || completed === 0) {
+            totalCell.textContent =
+                Number(total.toFixed(2)) +
+                " / " +
+                Number(totalMax.toFixed(2));
+
+            if (invalid) {
 
                 totalCell.textContent = "—";
+                gradeCell.textContent = "—";
+
+                return;
+
+            }
+
+            if (completed === 0) {
 
                 gradeCell.textContent = "—";
 
@@ -467,16 +626,12 @@ renderGrades = function (activities, scores) {
 
             }
 
-            totalCell.textContent =
-                Number(total.toFixed(2)) +
-                " / " +
-                Number(totalMax.toFixed(2));
-
             const requirement = Number(
                 $("final-requirement").value
             );
 
             if (
+                !requirementReady ||
                 requirement <= 0 ||
                 requirement >= 100 ||
                 !Number.isFinite(requirement)
@@ -505,9 +660,13 @@ renderGrades = function (activities, scores) {
 
             const rounded = Number(grade.toFixed(1));
 
-            gradeCell.textContent = formatGrade(rounded);
+            const gradeBadge = element(
+                "span",
+                formatGrade(rounded),
+                "grade-value"
+            );
 
-            gradeCell.classList.add(
+            gradeBadge.classList.add(
 
                 rounded >= 4
                     ? "grade-approved"
@@ -515,16 +674,18 @@ renderGrades = function (activities, scores) {
 
             );
 
-            gradeCell.title =
+            if (completed < activities.length) {
+
+                gradeBadge.textContent += " *";
+
+            }
+
+            gradeBadge.title =
                 completed + " de " +
                 activities.length +
                 " actividades evaluadas";
 
-            if (completed < activities.length) {
-
-                gradeCell.textContent += " *";
-
-            }
+            gradeCell.appendChild(gradeBadge);
 
         }
 
@@ -536,36 +697,88 @@ renderGrades = function (activities, scores) {
 
     });
 
-    $("grades-message").textContent +=
-        " El asterisco (*) indica una nota provisional.";
+    filterGradeStudents();
 
 };
 
-// CAMBIAR EXIGENCIA
+// BUSCAR ESTUDIANTES
 
-$("final-requirement").addEventListener("input", () => {
+function normalizeGradeSearch(value) {
+
+    return String(value)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+
+}
+
+function filterGradeStudents() {
+
+    const search = normalizeGradeSearch(
+        gradesSearch.value
+    );
 
     $("grades-list")
         .querySelectorAll("tr")
         .forEach(row => {
 
-            if (row.updateGrade) {
+            const name = normalizeGradeSearch(
+                row.dataset.studentName || ""
+            );
 
-                row.updateGrade();
-
-            }
+            row.hidden =
+                !name.includes(search) &&
+                row.dataset.studentNumber !== search;
 
         });
 
+}
+
+gradesSearch.addEventListener(
+    "input",
+    filterGradeStudents
+);
+
+// CAMBIAR EXIGENCIA
+
+$("final-requirement").addEventListener("input", () => {
+
+    updateAllGrades();
+
+    updateSaveButton();
+
 });
 
-// GUARDAR PUNTAJES EN SUPABASE
+// GUARDAR CAMBIOS
 
 $("save-grades").addEventListener("click", async () => {
 
-    if (savingGrades || gradeChanges.size === 0) return;
+    if (
+        savingGrades ||
+        !requirementReady ||
+        !hasGradeChanges()
+    ) return;
 
     const records = Array.from(gradeChanges.values());
+
+    const requirement = Number(
+        $("final-requirement").value
+    );
+
+    if (
+        !Number.isFinite(requirement) ||
+        requirement <= 0 ||
+        requirement >= 100 ||
+        !$("final-requirement").checkValidity()
+    ) {
+
+        $("grade-notice").textContent =
+            "Ingresa una exigencia válida entre 0 y 100.";
+
+        return;
+
+    }
 
     if (records.some(record => record.invalid)) {
 
@@ -599,30 +812,58 @@ $("save-grades").addEventListener("click", async () => {
 
     try {
 
-        const { error } = await supabaseClient
-            .from("scores")
-            .upsert(records, {
+        // GUARDAR PUNTAJES
 
-                onConflict: "student_id,activity_id"
+        if (records.length > 0) {
 
-            });
+            const { error } = await supabaseClient
+                .from("scores")
+                .upsert(records, {
 
-        if (error) throw error;
+                    onConflict: "student_id,activity_id"
 
-        gradeChanges.clear();
+                });
 
-        await loadTrimester();
+            if (error) throw error;
+
+            gradeChanges.clear();
+
+        }
+
+        // GUARDAR EXIGENCIA
+
+        if (requirementChanged()) {
+
+            const column =
+                "requirement_t" + currentTrimester;
+
+            const { error } = await supabaseClient
+                .from("courses")
+                .update({
+
+                    [column]: requirement
+
+                })
+                .eq("id", courseId)
+                .select("id")
+                .single();
+
+            if (error) throw error;
+
+            savedRequirement = requirement;
+
+        }
 
         $("grade-notice").textContent =
-            "Puntajes guardados correctamente.";
+            "Cambios guardados correctamente.";
 
     } catch (error) {
 
         console.error(error);
 
         $("grade-notice").textContent =
-            "No se pudieron guardar los puntajes. " +
-            "Tus cambios siguen pendientes.";
+            "No se pudieron guardar todos los cambios. " +
+            "Vuelve a intentarlo.";
 
     } finally {
 
@@ -635,10 +876,10 @@ $("save-grades").addEventListener("click", async () => {
         });
 
         $("save-grades").disabled =
-            gradeChanges.size === 0;
+            !hasGradeChanges();
 
         $("save-grades").textContent =
-            "Guardar puntajes";
+            "Guardar cambios";
 
     }
 
@@ -664,11 +905,11 @@ document.querySelectorAll(".trimester-button")
                 currentTrimester
             ) return;
 
-            if (gradeChanges.size > 0) {
+            if (hasGradeChanges()) {
 
                 const confirmed = window.confirm(
 
-                    "Tienes puntajes sin guardar.\n\n" +
+                    "Tienes cambios sin guardar.\n\n" +
                     "¿Deseas descartarlos y cambiar de trimestre?"
 
                 );
@@ -682,6 +923,9 @@ document.querySelectorAll(".trimester-button")
                 }
 
                 gradeChanges.clear();
+
+                $("final-requirement").value =
+                    savedRequirement;
 
                 updateSaveButton();
 
@@ -707,13 +951,12 @@ document.querySelectorAll(".tab-button")
             }
 
             if (
-                currentTab === "grades" &&
                 button.dataset.tab !== "grades" &&
-                gradeChanges.size > 0
+                hasGradeChanges()
             ) {
 
                 alert(
-                    "Guarda los puntajes antes de cambiar de pestaña."
+                    "Guarda los cambios antes de cambiar de pestaña."
                 );
 
                 event.stopImmediatePropagation();
@@ -728,7 +971,7 @@ document.querySelectorAll(".tab-button")
 
 window.addEventListener("beforeunload", event => {
 
-    if (gradeChanges.size > 0 || savingGrades) {
+    if (hasGradeChanges() || savingGrades) {
 
         event.preventDefault();
 
