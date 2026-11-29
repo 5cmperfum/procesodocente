@@ -78,7 +78,7 @@ gradesSearch.setAttribute("aria-label", "Buscar estudiante");
 
 gradesSummary.after(gradesSearch);
 
-// MENSAJE DE GUARDADO
+// MENSAJES
 
 const gradeNotice = document.createElement("p");
 
@@ -163,9 +163,7 @@ function updateSaveButton() {
 async function loadGradeRequirement() {
 
     const request = ++requirementRequest;
-
     const trimester = currentTrimester;
-
     const column = "requirement_t" + trimester;
 
     requirementReady = false;
@@ -207,7 +205,6 @@ async function loadGradeRequirement() {
         $("final-requirement").disabled = false;
 
         updateAllGrades();
-
         updateSaveButton();
 
     } catch (error) {
@@ -217,13 +214,13 @@ async function loadGradeRequirement() {
         console.error(error);
 
         $("grade-notice").textContent =
-            "No se pudo cargar la exigencia del trimestre. Recarga la página.";
+            "No se pudo cargar la exigencia. Recarga la página.";
 
     }
 
 }
 
-// ACTUALIZAR TODAS LAS NOTAS
+// ACTUALIZAR NOTAS
 
 function updateAllGrades() {
 
@@ -291,7 +288,10 @@ renderGrades = function (activities, scores) {
 
     $("grades-message").textContent =
         "Ingresa los puntajes y guarda los cambios. " +
+        "Deja vacías las actividades pendientes. " +
         "El asterisco (*) indica una nota provisional.";
+
+    // ENCABEZADOS
 
     const header = element("tr");
 
@@ -334,6 +334,8 @@ renderGrades = function (activities, scores) {
 
     $("grades-head").appendChild(header);
 
+    // PUNTAJES EXISTENTES
+
     const scoreMap = new Map();
 
     scores.forEach(score => {
@@ -344,6 +346,8 @@ renderGrades = function (activities, scores) {
         );
 
     });
+
+    // FILAS DE ESTUDIANTES
 
     students.forEach(student => {
 
@@ -390,6 +394,8 @@ renderGrades = function (activities, scores) {
                 "score-cell"
             );
 
+            // CASILLA DE PUNTAJE
+
             const input = document.createElement("input");
 
             input.type = "number";
@@ -414,41 +420,14 @@ renderGrades = function (activities, scores) {
 
             }
 
-            const status = document.createElement("select");
+            wrapper.dataset.status =
+                input.value === ""
+                    ? "pending"
+                    : "completed";
 
-            status.className = "score-status";
+            // DETECTAR CAMBIOS AUTOMÁTICAMENTE
 
-            status.setAttribute(
-                "aria-label",
-                "Estado: " + student.full_name +
-                " - " + activity.title
-            );
-
-            const options = [
-
-                ["pending", "Pendiente"],
-                ["completed", "Evaluado"],
-                ["absent", "Ausente"],
-                ["not_submitted", "No entregado"]
-
-            ];
-
-            options.forEach(option => {
-
-                const item = document.createElement("option");
-
-                item.value = option[0];
-                item.textContent = option[1];
-
-                status.appendChild(item);
-
-            });
-
-            status.value = existing?.status || "pending";
-
-            wrapper.dataset.status = status.value;
-
-            function registerChange() {
+            input.addEventListener("input", () => {
 
                 const value = input.value.trim();
 
@@ -456,16 +435,22 @@ renderGrades = function (activities, scores) {
                     ? null
                     : Number(value);
 
-                wrapper.dataset.status = status.value;
+                const status = value === ""
+                    ? "pending"
+                    : "completed";
+
+                wrapper.dataset.status = status;
 
                 if (
-                    status.value === "completed" &&
+                    input.validity.badInput ||
                     (
-                        points === null ||
-                        !Number.isFinite(points) ||
-                        points < Number(activity.min_points) ||
-                        points > Number(activity.max_points) ||
-                        !input.checkValidity()
+                        points !== null &&
+                        (
+                            !Number.isFinite(points) ||
+                            points < Number(activity.min_points) ||
+                            points > Number(activity.max_points) ||
+                            !input.checkValidity()
+                        )
                     )
                 ) {
 
@@ -492,51 +477,25 @@ renderGrades = function (activities, scores) {
 
                     activity_id: activity.id,
 
-                    points: status.value === "completed"
-                        ? points
-                        : null,
+                    points: points,
 
-                    status: status.value
+                    status: status
 
                 });
 
                 updateSaveButton();
-
                 updateRow();
-
-            }
-
-            input.addEventListener("input", () => {
-
-                status.value = input.value === ""
-                    ? "pending"
-                    : "completed";
-
-                registerChange();
-
-            });
-
-            status.addEventListener("change", () => {
-
-                if (status.value !== "completed") {
-
-                    input.value = "";
-
-                }
-
-                registerChange();
 
             });
 
             inputs.push({
 
                 input,
-                status,
                 activity
 
             });
 
-            wrapper.append(input, status);
+            wrapper.appendChild(input);
 
             cell.appendChild(wrapper);
 
@@ -564,13 +523,17 @@ renderGrades = function (activities, scores) {
 
             inputs.forEach(item => {
 
-                if (item.status.value !== "completed") {
+                const value = item.input.value.trim();
+
+                if (item.input.validity.badInput) {
+
+                    invalid = true;
 
                     return;
 
                 }
 
-                const value = item.input.value.trim();
+                if (value === "") return;
 
                 const points = Number(value);
 
@@ -583,7 +546,6 @@ renderGrades = function (activities, scores) {
                 );
 
                 if (
-                    value === "" ||
                     !Number.isFinite(points) ||
                     points < min ||
                     points > max ||
@@ -597,7 +559,6 @@ renderGrades = function (activities, scores) {
                 }
 
                 total += points;
-
                 completed++;
 
             });
@@ -745,7 +706,6 @@ gradesSearch.addEventListener(
 $("final-requirement").addEventListener("input", () => {
 
     updateAllGrades();
-
     updateSaveButton();
 
 });
@@ -765,6 +725,8 @@ $("save-grades").addEventListener("click", async () => {
     const requirement = Number(
         $("final-requirement").value
     );
+
+    const trimester = currentTrimester;
 
     if (
         !Number.isFinite(requirement) ||
@@ -798,7 +760,6 @@ $("save-grades").addEventListener("click", async () => {
     const controls = document.querySelectorAll(
 
         "#grades-panel input, " +
-        "#grades-panel select, " +
         ".trimester-button, " +
         ".tab-button"
 
@@ -835,7 +796,7 @@ $("save-grades").addEventListener("click", async () => {
         if (requirementChanged()) {
 
             const column =
-                "requirement_t" + currentTrimester;
+                "requirement_t" + trimester;
 
             const { error } = await supabaseClient
                 .from("courses")
