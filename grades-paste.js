@@ -21,8 +21,6 @@ document.addEventListener("paste", event => {
 
     const notice = document.getElementById("grade-notice");
 
-    // EVITAR PEGADOS CON EL BUSCADOR ACTIVO
-
     const search = document.getElementById("grades-search");
 
     if (search && search.value.trim() !== "") {
@@ -34,8 +32,6 @@ document.addEventListener("paste", event => {
 
     }
 
-    // CONVERTIR DATOS DE EXCEL EN FILAS Y COLUMNAS
-
     const data = text
         .replace(/\r\n/g, "\n")
         .replace(/\r/g, "\n")
@@ -43,7 +39,24 @@ document.addEventListener("paste", event => {
         .split("\n")
         .map(row => row.split("\t"));
 
-    // OBTENER LAS FILAS DE ESTUDIANTES
+    // COMPROBAR VISTA POR ACTIVIDAD
+
+    const specificView = document
+        .getElementById("grades-panel")
+        .classList.contains("specific-grade-view");
+
+    if (
+        specificView &&
+        data.some(row => row.length > 1)
+    ) {
+
+        notice.textContent =
+            "En la vista por actividad solo puedes " +
+            "pegar una columna de puntajes.";
+
+        return;
+
+    }
 
     const rows = Array.from(
         document.querySelectorAll("#grades-list tr")
@@ -53,9 +66,8 @@ document.addEventListener("paste", event => {
 
     const startRow = rows.indexOf(currentRow);
 
-    const currentInputs = Array.from(
-        currentRow.querySelectorAll(".score-input")
-    );
+    const currentInputs =
+        getVisibleScoreInputs(currentRow);
 
     const startColumn = currentInputs.indexOf(input);
 
@@ -63,7 +75,7 @@ document.addEventListener("paste", event => {
 
     const changes = [];
 
-    // VALIDAR TODOS LOS PUNTAJES ANTES DE PEGAR
+    // VALIDAR TODOS LOS DATOS
 
     for (let r = 0; r < data.length; r++) {
 
@@ -79,9 +91,8 @@ document.addEventListener("paste", event => {
 
         }
 
-        const targetInputs = Array.from(
-            targetRow.querySelectorAll(".score-input")
-        );
+        const targetInputs =
+            getVisibleScoreInputs(targetRow);
 
         for (let c = 0; c < data[r].length; c++) {
 
@@ -92,7 +103,7 @@ document.addEventListener("paste", event => {
 
                 notice.textContent =
                     "Los datos superan la cantidad " +
-                    "de actividades disponibles.";
+                    "de actividades visibles.";
 
                 return;
 
@@ -102,20 +113,16 @@ document.addEventListener("paste", event => {
                 .trim()
                 .replace(",", ".");
 
-            // IGNORAR CASILLAS VACÍAS DE EXCEL
-
             if (value === "") continue;
 
             const studentName =
                 targetRow.dataset.studentName || "";
 
-            // COMPROBAR FORMATO NUMÉRICO
-
             if (!/^-?\d+(?:\.\d+)?$/.test(value)) {
 
                 notice.textContent =
-                    "Se encontró un dato no numérico: " +
-                    value + ". Estudiante: " + studentName;
+                    "Dato no numérico: " + value +
+                    ". Estudiante: " + studentName;
 
                 return;
 
@@ -126,8 +133,6 @@ document.addEventListener("paste", event => {
             const min = Number(targetInput.min);
 
             const max = Number(targetInput.max);
-
-            // COMPROBAR RANGO PERMITIDO
 
             if (
                 !Number.isFinite(points) ||
@@ -144,8 +149,6 @@ document.addEventListener("paste", event => {
                 return;
 
             }
-
-            // COMPROBAR DECIMALES Y RESTRICCIONES
 
             const validator = targetInput.cloneNode();
 
@@ -182,7 +185,7 @@ document.addEventListener("paste", event => {
 
     }
 
-    // COMPROBAR SI SE REEMPLAZARÁN PUNTAJES
+    // CONFIRMAR REEMPLAZO
 
     const overwritten = changes.filter(change =>
 
@@ -205,7 +208,7 @@ document.addEventListener("paste", event => {
 
     }
 
-    // APLICAR LOS PUNTAJES
+    // APLICAR CAMBIOS
 
     changes.forEach(change => {
 
@@ -222,8 +225,6 @@ document.addEventListener("paste", event => {
         );
 
     });
-
-    // MOSTRAR RESULTADO
 
     notice.textContent =
         "Se pegaron " + changes.length +
