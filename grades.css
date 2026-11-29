@@ -93,11 +93,10 @@
 }
 
 /* CONTENEDOR DE LA TABLA */
-/* SIN DESPLAZAMIENTO VERTICAL INTERNO */
+/* DESPLAZAMIENTO DE LA PÁGINA COMPLETA */
 
 #grades-panel .table-container {
     overflow-x: auto;
-    overflow-y: visible;
     max-height: none;
     height: auto;
     border: 1px solid #DFE5EB;
@@ -144,10 +143,10 @@
     white-space: nowrap;
 }
 
-/* FILAS */
+/* FILAS MÁS COMPACTAS */
 
 #grades-panel .student-table td {
-    padding: 12px;
+    padding: 9px 12px;
     text-align: center;
     vertical-align: middle;
     border-bottom: 1px solid #E5EAF0;
@@ -189,7 +188,6 @@
     left: 50px;
     min-width: 210px;
     max-width: 260px;
-    text-align: left;
     font-weight: 600;
     z-index: 2;
     box-shadow: 3px 0 5px #0B22400A;
@@ -198,6 +196,7 @@
 #grades-panel td.grade-student-name {
     background: inherit;
     color: #0B2240;
+    text-align: left;
 }
 
 #grades-panel th.grade-number,
@@ -211,25 +210,28 @@
 
 .score-cell {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 5px;
-    min-width: 105px;
+    justify-content: center;
+    min-width: 95px;
 }
+
+/* CASILLAS DE PUNTAJE */
 
 .score-input {
     box-sizing: border-box;
     width: 85px;
-    padding: 11px 6px;
+    height: 40px;
+    padding: 8px 6px;
     border: 1px solid #CBD5E1;
-    border-radius: 9px;
+    border-radius: 8px;
     background: #FFFFFF;
     color: #0B2240;
     font-size: 15px;
     font-weight: 600;
     text-align: center;
     transition: border-color 0.15s,
-                background 0.15s;
+                background 0.15s,
+                box-shadow 0.15s;
     appearance: textfield;
 }
 
@@ -239,60 +241,37 @@
     margin: 0;
 }
 
+/* CASILLA SELECCIONADA */
+
 .score-input:focus {
-    outline: 2px solid #762F3D22;
+    outline: none;
     border-color: #762F3D;
+    box-shadow: 0 0 0 3px #762F3D18;
+    background: #FFFFFF;
 }
 
 .score-input::placeholder {
     color: #9AAEBE;
 }
 
+/* CASILLAS VACÍAS */
+
 .score-cell[data-status="pending"] .score-input {
     background: #F8FAFC;
     border-style: dashed;
 }
 
-.score-cell[data-status="absent"] .score-input,
-.score-cell[data-status="not_submitted"] .score-input {
-    background: #FFF4DD;
-    border-color: #E4C57D;
-}
-
-.score-input.invalid-score {
-    background: #FCEBEC;
-    border-color: #B42318;
-    color: #B42318;
-}
-
-/* ESTADOS DISCRETOS */
-
-.score-status {
-    display: block;
-    width: 105px;
-    padding: 4px 2px;
-    border: 1px solid transparent;
-    border-radius: 5px;
-    background: transparent;
-    color: #64748B;
-    font-size: 10px;
-    text-align: center;
-    cursor: pointer;
-}
-
-.score-status:hover,
-.score-status:focus {
+.score-cell[data-status="pending"] .score-input:focus {
     background: #FFFFFF;
-    border-color: #CBD5E1;
+    border-style: solid;
 }
 
-.score-cell[data-status="completed"] .score-status {
-    color: #356859;
-}
+/* PUNTAJES INCORRECTOS */
 
-.score-cell[data-status="absent"] .score-status,
-.score-cell[data-status="not_submitted"] .score-status {
-    color: #946200;
+.score-cell .score-input.invalid-score {
+    background: #FCEBEC;
+    border: 1px solid #B42318;
+    color: #B42318;
 }
 
 /* PUNTAJE TOTAL */
@@ -314,17 +293,21 @@
 .grade-value {
     display: inline-block;
     min-width: 55px;
-    padding: 9px 12px;
+    padding: 8px 12px;
     border-radius: 8px;
     font-size: 17px;
     font-weight: 700;
     white-space: nowrap;
 }
 
+/* NOTAS APROBADAS */
+
 .grade-approved {
     background: #E8F3ED;
     color: #356859;
 }
+
+/* NOTAS INSUFICIENTES */
 
 .grade-failed {
     background: #FCEBEC;
@@ -409,6 +392,10 @@
 
     .grades-search {
         max-width: 100%;
+    }
+
+    .score-input {
+        width: 70px;
     }
 
 }
